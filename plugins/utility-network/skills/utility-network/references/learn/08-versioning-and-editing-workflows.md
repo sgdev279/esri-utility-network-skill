@@ -279,19 +279,7 @@ Whether your client (Pro, JS SDK component) manages the session for you depends 
 
 ## 12. Field Maps, mobile apps and offline
 
-**What Esri's Field Maps page documents (Field Maps help, utility network topic; known gap for this skill, so treat as a summary and verify on the current Field Maps help):**
-
-| Area | Supported | Not supported or limited |
-|---|---|---|
-| Viewing | Connections and structural attachments layers, containment (View contents, View container) | |
-| Tracing | Named traces configured in Pro (upstream, downstream, isolation, subnetwork, connected, loops); needs Enterprise 10.9+ | Not offline; selection results capped at 500 elements (raise with the `maxTraceResults` MDM parameter) |
-| Editing | Geometry and attributes of network features, online or offline; needs Advanced Editing extension and Enterprise 11.2+; Esri calls it a limited capability | Subtype group layers, **utility network associations**, connectivity-based snapping, UN editing tools |
-| Networks | Electric, gas, water, stormwater, wastewater | Not ArcGIS Online |
-| Versions | Connected mode connects only to the **default branch** of a branch-versioned service; set DEFAULT protected to block field edits | |
-| Dirty areas | Edits to geometry or network attributes create dirty areas | Must be validated in Pro or Maps SDKs or traces may be wrong |
-| Offline | Attribute rules are not in offline map areas; they apply after sync | |
-
-The compatibility page adds that Field Maps and the ArcGIS Maps SDKs for Native Apps do not currently support UN **version 8** with Enterprise 12.1; create or upgrade to an earlier version if you need them (`pro-help/09-*.md`).
+**Full guide: `apps/01-field-maps-and-offline.md`** (from Esri's Field Maps help dated 2026-11-18). In short: Field Maps supports UN dataset versions 3 to 8 but not telecom domain networks; it views associations, runs named traces online and offline, and edits geometry and attributes. It cannot edit associations. The map author chooses which branch version it connects to. Native apps go further and can edit associations and validate (`native-sdk/01-native-maps-sdks.md`).
 
 **Offline editing (Enterprise offline page, branch versioned data).** Two workflows:
 
@@ -306,7 +294,7 @@ Requirements: publish with Version Management enabled; dedicated server instance
 
 **Practitioner guidance for the field.**
 
-- Use the replica workflow for any crew edit of a UN; the review gate lets a QA person validate, reconcile and post, since the field app cannot create associations or validate.
+- Use the replica workflow for any crew edit of a UN; the review gate lets a QA person validate, reconcile and post, since Field Maps cannot create associations.
 - Put associations (a pole attachment, a vault containment) in an office step in Pro, or use attribute rules triggered by field edits where your Foundation does this.
 - Do not give field apps access to the UN dataset version they do not support; check version first.
 
@@ -356,7 +344,7 @@ Changes to rules, tiers, categories and so on are not edits; they are administra
 | Service territory extent update | Currently not allowed | |
 | Add/delete trace configurations | Enabled or disabled; service; versioned data | No owner connection |
 
-**Connection requirements.** All configuration changes (except trace configurations) use a **database connection**, on the **DEFAULT** version only, with both owner connections: the database utility network owner (database login) and the portal utility network owner (signed-in portal account). Import Rules requires disabled topology and DEFAULT. Create, enable/disable topology, repair/verify topology, Analyze Network Data, Apply Error Resolutions, Import/Export Rules, Update Is Connected and Modify Terminal Connections need both; Export and Import Associations and Import/Export Subnetwork Controllers need the database owner; Export Subnetwork with acknowledgments needs the portal owner. Enable Network Topology requires versioned data when it is run in the enterprise normal way, and "Only generate errors" requires unversioned data. Update Portal Dataset Owner reassigns the portal owner.
+**Connection requirements.** All configuration changes (except trace configurations) use a **database connection**, on the **DEFAULT** version only, with both owner connections: the database utility network owner (database login) and the portal utility network owner (signed-in portal account). Import Rules requires DEFAULT, and disabled topology before Pro 3.8. Create, enable/disable topology, repair/verify topology, Analyze Network Data, Apply Error Resolutions, Import/Export Rules, Update Is Connected and Modify Terminal Connections need both; Export and Import Associations and Import/Export Subnetwork Controllers need the database owner; Export Subnetwork with acknowledgments needs the portal owner. Enable Network Topology requires versioned data when it is run in the enterprise normal way, and "Only generate errors" requires unversioned data. Update Portal Dataset Owner reassigns the portal owner.
 
 **What it means for versions.** A schema change disables topology (one big dirty area), changes rules on DEFAULT only, and named versions do not see the change until reconciled. Practitioner guidance: freeze posting, have editors post or abandon versions, change the structure in a maintenance window, re-enable topology, then ask editors to reconcile. For a new tier, expect to set subnetwork definitions, controllers and Update Subnetwork afterwards (`learn/06-*.md`).
 
@@ -382,7 +370,7 @@ Practitioner guidance unless stated; Esri-documented parts are marked.
 
 **Field editor (online or offline)**
 
-1. Work only in your own named version (a work-order version; DEFAULT protected). Esri documents that Field Maps connects only to DEFAULT in connected mode, so field-originating edits need the offline replica workflow or a Pro/web app for the version.
+1. Work only in your own named version (a work-order version; DEFAULT protected). In Field Maps the map author selects the branch version the app connects to, so give crews a named version or use the offline replica workflow.
 2. Create features from group/preset templates so associations are generated (Pro); in Field Maps, expect no association edits.
 3. Validate the work extent (Pro/Maps SDK) before handing off; do not trace until validated.
 4. Save, stop editing, transfer ownership or notify the QA reviewer. Do not reconcile or post yourself unless authorised.
@@ -422,8 +410,8 @@ Practitioner guidance unless stated; Esri-documented parts are marked.
 12. `purgeLock` discards unsaved edits.
 13. Unreviewed conflicts auto-resolve in favour of the edit version.
 14. DEFAULT edits have no conflict detection; use protected DEFAULT.
-15. Field Maps connects only to DEFAULT in connected mode and cannot edit associations; v8 unsupported.
-16. Attribute rules are not in offline map areas.
+15. Field Maps connects to the version the map author selects, and cannot edit associations; telecom domain networks unsupported.
+16. Attribute rules are not in offline mobile geodatabases before Enterprise 11.5 (Esri native SDK blog, March 2025); test yours.
 17. Rule changes do not show in an existing named version until reconciled.
 18. Version names: 62 characters, no `.` `;` `'` `"`.
 19. Post must follow a reconcile with the same `sessionId`; DEFAULT must not have changed in between.
@@ -437,7 +425,7 @@ Practitioner guidance unless stated; Esri-documented parts are marked.
 - "A named version has its own topology enable state." It inherits DEFAULT's; you cannot enable it there.
 - "Reconcile and post can target any version." Always DEFAULT, one branch level only.
 - "Update Subnetwork in my version finishes the job." Named-version updates are partial by default; finish on DEFAULT.
-- "Field Maps can do everything Pro can on the UN." It cannot edit associations, and it connects to DEFAULT in connected mode.
+- "Field Maps can do everything Pro can on the UN." It cannot edit associations and has no connectivity snapping or UN editing tools.
 - "File and mobile geodatabases are just smaller enterprise ones." They have no versions, no services and one editor.
 - "`purgeLock` is a safe unlock." It deletes locks and loses unsaved edits.
 - "Telecom subnetworks work like electric feeders." Telecom has no subnetwork management; it uses circuits.

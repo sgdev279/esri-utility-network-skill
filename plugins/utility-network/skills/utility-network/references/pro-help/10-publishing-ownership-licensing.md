@@ -17,7 +17,7 @@ trace back to this file.
 |---|---|
 | Any UN work in ArcGIS Pro (single-user or enterprise) | ArcGIS Pro **Standard or Advanced** license level (the UN geoprocessing tools are not available at Basic) |
 | Enterprise: **create, publish, or edit** a utility network | Portal account with the **ArcGIS Advanced Editing user type extension** |
-| Enterprise: **query and trace** | No user type extension needed |
+| Enterprise: **query and trace** | No user type extension needed from Enterprise 11.2; on 11.1 and earlier tracing needs the Utility Network extension (`pro-help/13-*.md`) |
 | Validate Network Topology, Update Subnetwork, Export Subnetwork, Enable/Disable Network Topology (tools and the matching services) | Advanced Editing user type extension on the portal account (Esri lists it in each tool's licensing notes) |
 | REST named trace configuration management | Verify against the Esri docs for your version |
 

@@ -12,7 +12,8 @@ is itself **deprecated as of 5.1** in favor of the new
 **`<arcgis-utility-network-validate-network-topology>`** (since 5.1).
 `<arcgis-utility-network-associations>` (since 4.28) is not deprecated.
 
-This is the complete "how do I actually edit a UN in a web app" story:
+For a whole app (versions, locks, forms, templates, deployment) read
+`js-api/07-building-a-web-editing-app.md`. This file covers the individual calls:
 editing plain features, editing associations the easy way, and validating
 topology afterward — the three steps that always go together (per Esri's own
 guide: **"Validate should be done after edits are made, and before network
@@ -49,7 +50,6 @@ await featureService.applyEdits([generatedAddAssociation], {
   globalIdUsed: false,
   honorSequenceOfEdits: false,
   usePreviousEditMoment: false,
-  returnServiceEditsInSourceSR: false,
 });
 ```
 - **Always check `canAddAssociation()` first** in generated code — it
@@ -58,8 +58,8 @@ await featureService.applyEdits([generatedAddAssociation], {
   **before** attempting the write, giving immediate feedback instead of
   deferring discovery to the next `validateNetworkTopology` run.
 - `featureService` here is the `FeatureService` class from the JS SDK's
-  feature-service REST module; confirm its import path in the Esri docs for
-  your version.
+  feature-service REST module: `@arcgis/core/rest/featureService/FeatureService.js`.
+
 
 ### `generateDeleteAssociations`
 ```javascript
@@ -73,7 +73,6 @@ await featureService.applyEdits([generatedDeleteAssociations], {
   globalIdUsed: true, // MUST be true when deleting associations this way
   honorSequenceOfEdits: false,
   usePreviousEditMoment: false,
-  returnServiceEditsInSourceSR: false,
 });
 ```
 **`globalIdUsed: true` is a hard requirement for deletes** via this method —
@@ -102,9 +101,9 @@ await featureService.applyEdits([serviceEdits]);
   `queryCircuitNames`, `verify`, `export`, `delete`, `submitVerifyJob`,
   `submitExportJob`). Telecom support is documented for Pro 3.7 / Enterprise 12.1
   / JS 5.1.
-- Earlier notes said combined elements must have consecutive unit IDs, live in
-  the same table and unit container, and share attribute values; that
-  constraint was not re-confirmed in this review — verify against the Esri docs.
+- Combined elements must have consecutive unit IDs, be in the same table and
+  unit container, and share the same attribute values (documented on
+  `ServiceEdits.combineGroupedObjects`).
 
 ### `applyEdits` options relevant to all of the above
 | Option | Meaning |
@@ -113,7 +112,7 @@ await featureService.applyEdits([serviceEdits]);
 | `globalIdUsed` | Whether edits reference features by GlobalID (required `true` for association deletes, as noted). |
 | `honorSequenceOfEdits` | Whether to preserve the exact order of multiple edits in the payload. |
 | `usePreviousEditMoment` | Reuse the moment from a prior edit rather than establishing a new one — relevant for multi-step edit sequences that must appear atomic in time. |
-| `returnServiceEditsInSourceSR` | Whether returned edit results use the source spatial reference rather than the service's. |
+| `returnServiceEditsInSourceSR` | Appears in Esri's samples but is **not** a member of `ServiceEditOptions` in 5.2, so TypeScript rejects it. Leave it out. |
 
 ## Validating network topology from JS
 
@@ -121,13 +120,16 @@ await featureService.applyEdits([serviceEdits]);
 ```javascript
 const validationResult = await utilityNetwork.validateTopology({
   validateArea: extent,          // an Extent object
-  gdbVersion: "sde.DEFAULT",     // optional
-  validationType: "rebuild",     // REST values: normal (default) | rebuild | forceRebuild (Enterprise 10.9+); check the JS ValidationType type for exact accepted strings
+  validationType: "rebuild",     // "normal" | "rebuild" | "force-rebuild" (JS uses kebab-case; REST uses forceRebuild)
   validationSet: [
     { sourceId: 4134325151, globalIds: ["{7865BAA6-ED9C-4346-9F72-894A49E10C73}"] }
   ]
 });
 ```
+- **There is no `gdbVersion` option here.** The version is read from
+  `utilityNetwork.gdbVersion`; switch it with `VersionManagementService.changeVersion`.
+  If an edit session is open for that version, the SDK sends its session ID
+  automatically (checked in `@arcgis/core` 5.2.13).
 - `validateArea` scopes validation to an extent, mirroring the REST
   operation's required `extent` parameter
   (`rest-api/02-topology-and-subnetwork-management-operations.md`).

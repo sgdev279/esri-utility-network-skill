@@ -189,20 +189,20 @@ In Esri's "Network topology actions" table, "owner required" means **both** owne
 
 ### 2.1 The flow with exact tools
 
-Legend for the "Needs" column: **Dis** topology disabled; **En** enabled; **Either**; **Pre** only before the first enable; **DB** database connection; **Svc** through the service; **Both** both owner connections; **DB-own** database owner only; **DEF** DEFAULT version only.
+Legend for the "Needs" column: **Dis** topology disabled; **En** enabled; **Either**; **Pre** only before the first enable; **DB** database connection; **Svc** through the service; **Both** both owner connections; **DB-own** database owner only; **DEF** DEFAULT version only. **Dis\*** disabled before Pro 3.8, either state from Pro 3.8 with conditions (`pro-help/12-whats-new-pro-3-8-enterprise-12-2.md`).
 
 | # | Step | Tool (toolbox) | Needs | Notes |
 |---|---|---|---|---|
 | 1 | Create the dataset | **Create Utility Network** | Dis, DEF, DB, Both | Input Feature Dataset, Utility Network Name, Service Territory Feature Class (m- and z-enabled polygon in the same dataset), Utility Network Version (Compatible, Current, 8, 7, 6, 5). Enterprise: database-authenticated, non-admin, non-OS-authenticated user; geodatabase 11.2.0.3.2+ for v7+ |
 | 2 | Add domain networks | **Add Domain Network** (traditional) / **Add Telecom Domain Network** | Dis, DEF, DB, Both | Domain Network Name (prefixes class names), Tier Definition (Hierarchical or Partitioned), Subnetwork Controller Type (Subnetwork source or sink), optional alias. Cannot be deleted later |
 | 3 | Classify features | **Add Subtype**, **Create Domain**, **Add Coded Value To Domain**, **Assign Domain To Field** (Data Management) | Either, DEF, DB, Both | `ASSETGROUP` is the subtype field; `ASSETTYPE` is a domain per subtype. Adding/renaming values is allowed enabled or disabled; deleting is not |
-| 4 | Terminal configurations | **Add Terminal Configuration**, then **Set Terminal Configuration** | Dis, DEF, DB, Both | Delete or reassign only **before the first enable** (Esri: assignment "cannot be changed after the network topology is enabled for the first time"). Whether existing rules must be removed from an asset type first (reported for Pro 3.5+): verify against the Esri docs for your version |
-| 5 | Association roles | **Set Association Role** | Dis, DEF, DB, Both | Container/structure roles, deletion semantics; unassign only before first enable |
+| 4 | Terminal configurations | **Add Terminal Configuration**, then **Set Terminal Configuration** | Dis (Add), Dis\* (Set), DEF, DB, Both | Delete or reassign only **before the first enable** (Esri: assignment "cannot be changed after the network topology is enabled for the first time"). Whether existing rules must be removed from an asset type first (reported for Pro 3.5+): verify against the Esri docs for your version |
+| 5 | Association roles | **Set Association Role** | Dis\*, DEF, DB, Both | Container/structure roles, deletion semantics; unassign only before first enable |
 | 6 | Network attributes | **Add Network Attribute**, **Set Network Attribute** | Dis, DEF, DB, Both | Define first, then map to class/field. In Line needs a domain (`learn/05`). Cannot be deleted |
-| 7 | Network categories | **Add Network Category**, **Set Network Category** | Dis, DEF, DB, Both | Set replaces the whole category set for the asset type. The Subnetwork Controller category needs a directional terminal configuration first (partitioned) |
-| 8 | Edge connectivity | **Set Edge Connectivity** | Dis, DEF, DB, Both | Choose **Any vertex** or **End vertex** per asset type (midspan behaviour) |
-| 9 | Rules | **Add Rule** (or **Import Rules**) | Dis, DEF, DB, Both | Junction-junction, junction-edge, edge-junction-edge, containment, structural attachment. Import Rules needs Dis and DEF |
-| 10 | Tiers and subnetwork definition | **Add Tier Group** (hierarchical only), **Add Tier**, **Set Subnetwork Definition** | Dis, DEF, DB, Both | Add tiers **before** appending data (appending first errors). Definition holds valid devices/lines/junctions/objects, valid controllers, barriers, edit mode, diagram template, summaries |
+| 7 | Network categories | **Add Network Category**, **Set Network Category** | Dis (Add), Dis\* (Set), DEF, DB, Both | Set replaces the whole category set for the asset type. The Subnetwork Controller category needs a directional terminal configuration first (partitioned) |
+| 8 | Edge connectivity | **Set Edge Connectivity** | Dis\*, DEF, DB, Both | Choose **Any vertex** or **End vertex** per asset type (midspan behaviour) |
+| 9 | Rules | **Add Rule** (or **Import Rules**) | Dis\*, DEF, DB, Both | Junction-junction, junction-edge, edge-junction-edge, containment, structural attachment. Import Rules needs DEF; with topology enabled (3.8+) all rules in the file must share an asset type |
+| 10 | Tiers and subnetwork definition | **Add Tier Group** (hierarchical only), **Add Tier**, **Set Subnetwork Definition** | Dis (tier groups, tiers), Dis\* (definition), DEF, DB, Both | Add tiers **before** appending data (appending first errors). Definition holds valid devices/lines/junctions/objects, valid controllers, barriers, edit mode, diagram template, summaries |
 | 11 | Optional: cluster keys | **Enable Cluster Keys** (v4 to v7 classes; either state), **Calculate Cluster Keys** (Dis) | DEF, DB, no owner | Helps nonspatial-object-heavy networks; enable topology afterwards so values apply |
 | 12 | Load data | **Append**, **Load Data Using Workspace**, Foundation data tools, etc. | Either; no owner | Needs spatial indexes on all UN classes before enable. Load order and bulk guidance: `learn/08` section 14 |
 | 13 | Load associations and controllers | **Import Associations**, **Import Subnetwork Controllers** | Either, DB, DB-own | Esri advises importing large volumes with topology disabled; rules must exist first |
@@ -219,7 +219,7 @@ Legend for the "Needs" column: **Dis** topology disabled; **En** enabled; **Eith
 
 ### 2.2 Why the order is what it is
 
-- Steps 4 to 10 are **schema** work. They change what the topology will mean, so Esri requires topology disabled and DEFAULT. After the first enable, several of them become partly irreversible (terminal configuration deletion, association role unassign) or are never allowed (deleting domain networks, tiers, network attributes).
+- Steps 4 to 10 are **schema** work. They change what the topology will mean, so Esri requires DEFAULT and, before Pro 3.8, topology disabled. From Pro 3.8 the steps marked Dis\* can run while topology is enabled and mark the affected features dirty. After the first enable, several of them become partly irreversible (terminal configuration deletion, association role unassign) or are never allowed (deleting domain networks, tiers, network attributes).
 - Step 7 before 19: a device cannot be a controller until its asset type has the category and a suitable terminal configuration. Users who try controllers first report the option "not appearing" (`pro-help/03`).
 - Step 10 before 12: tiers add the subnetwork name fields; data appended earlier causes an error (Esri, Add Tier).
 - Step 14 before 16/17: "Only generate errors" must run **unversioned**, while a normal enable needs **branch versioned**. Do the error pass first, then register, then enable.
@@ -325,15 +325,15 @@ Parameter names below are the **dialog labels**. For Python keyword names check 
 | **Add Tier Group** | Groups hierarchical tiers | see tool page | Hierarchical definitions only |
 | **Add Tier** | Adds a tier | Domain Network, Name (unique network-wide), Rank (1 highest), Topology Type (Radial/Mesh, no current effect), Tier Group Name, Subnetwork Field Name | Add before loading data; hierarchical tiers force Mesh and require a tier group |
 | **Set Subnetwork Definition** | Configures what a tier's subnetwork contains and how Update Subnetwork behaves | Valid Devices/Lines/Junctions/Junction Objects/Edge Objects, valid controllers, Aggregated Lines, Diagram Templates, Summaries, barriers, Include Barrier Features, Apply Traversability To, Propagators (Python only), edit modes, Manage IsDirty, Include Containers/Content/Structures, Validate Locatability | Partitioned tiers get *Support Disjoint Subnetwork* off by default; hierarchical on. Rerun to modify. Edit Mode defaults to *Without eventing* |
-| **Set Edge Connectivity** | Per asset type: connect at Any vertex or End vertex | Domain Network, Input Table, Asset Group, Asset Type, Edge Connectivity | The "Any vertex" option is what makes midspan taps possible; changing from End vertex to Any vertex needs topology off |
+| **Set Edge Connectivity** | Per asset type: connect at Any vertex or End vertex | Domain Network, Input Table, Asset Group, Asset Type, Edge Connectivity | The "Any vertex" option is what makes midspan taps possible; changing the policy needs topology off before Pro 3.8 |
 | **Set Association Role** | Container or structure role and deletion semantics | role type, deletion semantics, view scale, split policy | Unassign only before first enable |
 
 ### 4.2 Rules, terminals, attributes, categories
 
 | Tool | One-line meaning | Key parameters | Gotchas |
 |---|---|---|---|
-| **Add Rule** / **Delete Rule** | Adds or permanently removes a network rule | Rule Type, From/To (and Via) table, group, type, terminals | `Delete Rule` is permanent; topology off, DEFAULT, both owners |
-| **Import Rules** / **Export Rules** | CSV round trip of connectivity, attachment and containment rules | CSV path | Import needs topology disabled and DEFAULT; Export works either state |
+| **Add Rule** / **Delete Rule** | Adds or permanently removes a network rule | Rule Type, From/To (and Via) table, group, type, terminals | `Delete Rule` is permanent; DEFAULT, both owners; topology off before Pro 3.8 |
+| **Import Rules** / **Export Rules** | CSV round trip of connectivity, attachment and containment rules | CSV path | Import needs DEFAULT (and topology disabled before Pro 3.8); Export works either state |
 | **Add Terminal Configuration** / **Set Terminal Configuration** / **Delete Terminal Configuration** | Define a terminal layout, assign it to an asset type, delete it | name, directionality, terminals (2 to 8, names up to 32 chars); asset type | Assignment is permanent after first enable. Rules-removal requirement (reported for Pro 3.5+): verify against the Esri docs for your version |
 | **Add Network Attribute** / **Set Network Attribute** | Define a network attribute and map it to a class field | name, data type, In Line, Apportionable, Substitution, Nullable | Cannot delete once defined; In Line bits are limited (`learn/05`) |
 | **Add Network Category** / **Set Network Category** / **Delete Network Category** | Define, assign, delete categories | name; asset type list | Set replaces the whole category set |
@@ -424,7 +424,7 @@ Parameter names below are the **dialog labels**. For Python keyword names check 
 | **DisplayContent display filter** | Layer properties, Display Filters | Manual filter named exactly `DisplayContent` on `associationstatus`: `associationstatus NOT IN (4, 5, 6, 12, 13, 14, 36, 37, 38, 44, 45, 46)`. Without it the Display Content command does nothing |
 | **Geoprocessing environments** | Geoprocessing | Most UN tools "use no geoprocessing environments"; Set Edge Connectivity uses *Current Workspace*; Add Trace Locations uses Current Workspace and Output has Z values |
 | **Tracing: Validate Consistency** | Trace tool | Unchecked by default in Pro; when checked it fails traces touching dirty areas (`learn/03` section 10) |
-| **Pro and dataset version** | Network Properties, General | Pro must be at least the dataset version's floor (v8 needs Pro 3.7 and Enterprise 12.1; `pro-help/09`). Field Maps and Native SDK support for v8: verify against the Esri docs for your version |
+| **Pro and dataset version** | Network Properties, General | Pro must be at least the dataset version's floor (v8 needs Pro 3.7 and Enterprise 12.1; `pro-help/09`). Field Maps (26.3) and native SDKs (300.1) support v8 for non-telecom networks: `apps/01-field-maps-and-offline.md` |
 | **Background vs foreground** | Tool/ribbon | Ribbon Validate/Rebuild are synchronous and bounded by the client; GP tools go through the server and survive longer runs |
 | **Save before UN tools** | Edit tab | Update Subnetwork and others require saved edits |
 

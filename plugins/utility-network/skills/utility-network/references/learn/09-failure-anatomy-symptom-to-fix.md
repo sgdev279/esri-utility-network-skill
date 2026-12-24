@@ -64,7 +64,7 @@ Deeper: `learn/03-topology-engine-and-validation.md` section 12 (decision tree) 
 |---|---|---|---|
 | 1 | **Error-only rows** (`Status` 8, 16, 32, 24, 40, 48, 56): Esri says error dirty areas without an edit bit are ignored by Validate | Decode `Status`; no 1/2/4 bit means ignored | Change the cause and edit the feature (adds an edit bit); validate again |
 | 2 | **Validated only part of the area**: dirty areas crossing the extent are clipped, the remainder stays dirty (practitioner/blog behaviour from the Pro 2.5 era; re-test on your build) | Compare the validate extent with the dirty area polygon | Validate the entire extent; run over the whole dirty polygon |
-| 3 | **Errors found during validate**: the feature fails a rule so it keeps an error bit | Error(s) text | Fix the data or the rule (admin: topology disabled) |
+| 3 | **Errors found during validate**: the feature fails a rule so it keeps an error bit | Error(s) text | Fix the data or the rule (admin; before Pro 3.8 with topology disabled) |
 | 4 | Dirty areas **re-created after reconcile/post** into DEFAULT: Esri records this as As Designed (BUG-000156036) | Do they appear right after post? | Validate on DEFAULT after posting; see section 6 |
 | 5 | **Topology disabled**: edits are not tracked; one dirty area covers the service territory and `Status` is 0 | Network Properties, Network Topology | Enable on DEFAULT as owner; expect a large validate |
 | 6 | Another session holds the single validate slot on DEFAULT, or the extent is huge and the run timed out | Job status; tool history | Retry smaller extents or async (1.4) |
@@ -77,7 +77,7 @@ Esri: during validation, only edit dirty areas, or error dirty areas that also c
 
 | Status | Kind | Which action discovers/clears it | Fix route |
 |---|---|---|---|
-| 8 | Feature error | Enable/Validate wrote it | Read error ID (section 2.1); edit geometry/attribute/terminal, or admin adds rule (topology disabled), then validate |
+| 8 | Feature error | Enable/Validate wrote it | Read error ID (section 2.1); edit geometry/attribute/terminal, or admin adds rule (before Pro 3.8 with topology disabled), then validate |
 | 16 | Object error | Enable/Validate (junction/edge objects, associations) | Edit object attributes, association, or add containment/attachment rule |
 | 32 | Subnetwork error | Update Subnetwork | Fix feature or tier definition (section 2.2), then Update Subnetwork |
 | 24 / 40 | Combined error-only | both | Fix each cause |
@@ -115,7 +115,7 @@ Practitioner guidance: keep a log of error ID counts per run (group by ID); a fi
 
 ### 2.1 Enable and validate network topology errors (Esri "Utility network error IDs", Pro 3.7)
 
-Solutions are paraphrased from the Solution column of the Esri page. Esri notes that option 1 of each solution is generally the least disruptive; options marked (Admin) need topology disabled. "Data" = edit the feature; "Admin" = change configuration.
+Solutions are paraphrased from the Solution column of the Esri page. Esri notes that option 1 of each solution is generally the least disruptive; options marked (Admin) need topology disabled before Pro 3.8; from 3.8 most run with it enabled (`pro-help/12-whats-new-pro-3-8-enterprise-12-2.md`). "Data" = edit the feature; "Admin" = change configuration.
 
 | ID | Meaning | Feature type | Usual cause | Fix |
 |---|---|---|---|---|
@@ -275,10 +275,10 @@ REST `error` body: `extendedCode`, `message`, `details` (`rest-api/01-utility-ne
 |---|---|---|---|
 | Error 8 / 9 / 10 / 13 on new feature | See 2.1 | Network Properties, Rules table | Data fix or add rule |
 | "Added the rule but nothing changes" | 1) Service not restarted; 2) **named version not reconciled** (rule changes do not appear in an existing version until reconciled, per Esri rules page); 3) error-only row ignored by validate | Restart; reconcile; `Status` | Restart; reconcile; edit feature |
-| "Cannot add rule" | Topology enabled; not the owner connection; rule breaks feature restrictions | State; connection | Disable topology; owner connection |
+| "Cannot add rule" | Topology enabled (Pro 3.7 and earlier); not the owner connection; rule breaks feature restrictions | State; connection | Disable topology; owner connection |
 | Rule deleted and features now in error | Expected | Export before delete | Re-add rule |
-| Containment/attachment rule seems right but fails (17/18/34/35) | Role (Container/Structure) not set on asset type; From/To order reversed (From = container) | Set Association Role state | Set role (topology disabled) then rule |
-| `Set Association Role` tool refuses | Topology enabled; not database owner connection + portal owner | `pro-help/04-associations-editing-errors.md` | Disable topology; use owners |
+| Containment/attachment rule seems right but fails (17/18/34/35) | Role (Container/Structure) not set on asset type; From/To order reversed (From = container) | Set Association Role state | Set role, then rule |
+| `Set Association Role` tool refuses | Topology enabled (Pro 3.7 and earlier); not database owner connection + portal owner | `pro-help/04-associations-editing-errors.md` | Disable topology; use owners |
 | Attribute rule triggers odd dirty areas / errors after updates | Update Subnetwork with eventing fires rules; rule-made associations skip network rules and are validated later | Edit mode in definition | `learn/05-attributes-categories-and-attribute-rules.md` section 11 |
 
 Mechanism and design: `learn/04-rules-and-connectivity-design.md` (troubleshooting table in section 13).
@@ -381,7 +381,7 @@ Practitioner guidance: load into a file geodatabase asset package for fast itera
 |---|---|---|---|
 | **Pro can't open the network** | Dataset version newer than the Pro minimum (v7 needs Pro 3.3+, v8 Pro 3.7) | Describe `schemaGeneration`; matrix in `pro-help/09-dataset-versions-compatibility-upgrade.md` | Upgrade Pro, or open through a service |
 | **Cannot share/publish** | Older Pro can't share a newer network; Enterprise must support it (Pro 3.7 can't share v8 to Enterprise 11.1) | Versions | Match Pro and Enterprise |
-| **Field Maps / Native SDK app broke** | Field Maps and Native Apps SDKs do not support v8 | Dataset version | Choose an earlier version for field apps (Esri says v8 is unsupported there and does not explicitly confirm v7); v8 is primarily for telecom |
+| **Field Maps / Native SDK app broke** | Dataset upgraded to v8 while the app is older than Field Maps 26.3 / native SDK 300.1, or the network has a telecom domain network (unsupported in both) | Dataset version, app version | Update the app; keep telecom networks out of field maps. Details: `apps/01-field-maps-and-offline.md`, `native-sdk/01-native-maps-sdks.md` |
 | Upgrade Dataset fails | 1) Not exclusive lock (services running or connections open); 2) topology enabled; 3) not database owner (branch versioning) **and** portal owner; 4) geodatabase below 10.8.1.2.6 (targets up to v6) or 11.2.0 (v7+); 5) no backup | Pro 3.7 tool page itself does not list these; they come from Esri's dataset administration page via the existing reference | Follow the sequence in `pro-help/09` |
 | Scripts read `ERRORCODE` wrongly after upgrade | Changed from double to big integer at v7; 32-bit ObjectID assumptions fail (64-bit ObjectIDs) | Field types | Update scripts |
 | Named trace configs missing | Need v5+ | Version | Upgrade |

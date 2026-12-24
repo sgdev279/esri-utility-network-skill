@@ -21,7 +21,8 @@ say *which* asset types are allowed to associate with it.
 - Assigned with **`Set Association Role`**
   (`arcpy.un.SetAssociationRole(in_utility_network, domain_network, featureclass,
   assetgroup, assettype, association_role_type, association_deletion_semantics,
-  {view_scale}, {split_content})`). Requires **network topology disabled**; for
+  {view_scale}, {split_content})`). Before Pro 3.8 requires
+  **network topology disabled** (either state from 3.8, `pro-help/12`); for
   enterprise geodatabases, the input utility network must come from a connection
   as the **database utility network owner** and the portal account must be the
   **portal utility network owner**. Key parameters:

@@ -10,6 +10,9 @@ separate from the Pro and Enterprise release numbers.
 
 ## Compatibility matrix
 
+For the reverse view (what each Enterprise release serves, its support dates and
+its UN features) see `pro-help/13-enterprise-version-support.md`.
+
 | UN dataset version | Minimum ArcGIS Pro | Minimum ArcGIS Enterprise |
 |---|---|---|
 | 4 | 2.6 | 10.8.1 |
@@ -20,9 +23,13 @@ separate from the Pro and Enterprise release numbers.
 
 - **Version 7 is still the default** for new networks. Version 8 must be
   chosen explicitly and is mainly for the **telecom domain network**.
-- **ArcGIS Field Maps and the ArcGIS Maps SDKs for Native Apps do not support
-  version 8.** Don't upgrade a network used by field apps to 8 without
-  checking this first.
+- **Field Maps and native SDK support for version 8 changed during 2026.** The
+  Pro compatibility page (dated 2026-10-12) still says neither supports v8 with
+  Enterprise 12.1. The newer Field Maps help (2026-11-18, Field Maps 26.3)
+  says it supports versions **3 to 8**, and Native Maps SDKs **300.1** (August
+  2026) added v8 for **non-telecom** networks. Telecom domain networks are
+  still unsupported in both. Check the installed app or SDK version before
+  upgrading a network used by field crews (`apps/01-*.md`, `native-sdk/01-*.md`).
 
 ### Client/service rules
 - **Newer clients always work with older networks** (Pro 3.5 with v7 on

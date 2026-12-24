@@ -98,5 +98,21 @@
   {
     "query": "explain how a geometric network flow trace works in ArcMap",
     "should_trigger": false
+  },
+  {
+    "query": "our water crews need to trace offline on tablets with field maps, which valves to close when the main breaks. enterprise 11.5",
+    "should_trigger": true
+  },
+  {
+    "query": "building a web portal in the arcgis js sdk 5.x where editors draw service lines in a branch version and attach transformers to poles",
+    "should_trigger": true
+  },
+  {
+    "query": "how do I count fibres in a cable when the strands are grouped in one record in ArcGIS",
+    "should_trigger": true
+  },
+  {
+    "query": "set up ArcGIS Field Maps to collect tree inspections offline with photos",
+    "should_trigger": false
   }
 ]

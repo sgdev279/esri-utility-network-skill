@@ -165,7 +165,7 @@ A water utility saw map draw times jump from under 2 s to over 30 s when the pre
 
 ### 6.1 What the engine does [Esri]
 
-Traces read the cached topology, which makes complex traces on big networks fast; results can be wrong when dirty areas exist, so validate first. The Trace tool's "Validate consistency" fails the trace on reaching a dirty area; the Pro tool text says traces do not check by default, while the REST `traceConfiguration` page lists `validateConsistency` default **true**. Read both as documented, and set the flag explicitly in code.
+Traces read the cached topology, which makes complex traces on big networks fast; results can be wrong when dirty areas exist, so validate first. The Trace tool's "Validate consistency" fails the trace on reaching a dirty area; the Pro tool text says traces do not check by default, while the REST `traceConfiguration` page lists `validateConsistency` default true up to Enterprise 12.1 and false from 12.2. Read both as documented, and set the flag explicitly in code.
 
 The Esri Community diagnostics post (Jan 2026, Enterprise 12.1 logs) says traversed element count predicts trace time better than result size; traces with barriers, upstream/downstream searches or update-subnetwork propagation are costlier; network attributes stored in-line avoid extra reads while out-of-line reads add cost that grows with network size; and a hot cache is faster than a cold one (compare tests cold-to-cold).
 
@@ -413,7 +413,7 @@ Esri publishes no per-industry numeric capacity thresholds. The questions below 
 2. Number of circuits and the largest outage footprint (circuit queries return counts; traces return paths).
 3. Path traces: starts x stops x `numPaths` (and `maxHops`) set the worst-case result size.
 4. Which operations need nonspatial objects in the topology (locatable versus unlocatable)? Edits to locatable ones create dirty areas on the first spatial feature in their containment hierarchy.
-5. Dataset version: telecom domain network requires UN v8 (Pro 3.7 / Enterprise 12.1), and Field Maps does not support v8 (`pro-help/09-...`).
+5. Dataset version: telecom domain network requires UN v8 (Pro 3.7 / Enterprise 12.1), which Field Maps does not support (`apps/01-*.md`).
 
 ## 14. Upgrade planning (dataset versions)
 

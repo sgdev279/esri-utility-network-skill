@@ -168,7 +168,7 @@ Nothing about connectivity has changed yet. The map shows the new cutout; the to
 
 Component acting: dirty areas layer (system), editor tracking, dirty objects table (telecom).
 
-Pitfall: a trace run now may pass "through" the new cutout in the map sense but is answered from the old graph. Esri says tracing through a dirty area is allowed but may give unexpected results; the Trace tool's **Validate Consistency** option (unchecked by default in the Pro tool; the REST `validateConsistency` default is true, see `rest-api/08-trace-configuration-full-schema.md`) makes the trace error if it meets a dirty area.
+Pitfall: a trace run now may pass "through" the new cutout in the map sense but is answered from the old graph. Esri says tracing through a dirty area is allowed but may give unexpected results; the Trace tool's **Validate Consistency** option (unchecked by default in the Pro tool; the REST `validateConsistency` default is true up to Enterprise 12.1 and false from 12.2, see `rest-api/08-trace-configuration-full-schema.md`) makes the trace error if it meets a dirty area.
 
 ### Step 4. More edits accumulate (nothing validates itself)
 

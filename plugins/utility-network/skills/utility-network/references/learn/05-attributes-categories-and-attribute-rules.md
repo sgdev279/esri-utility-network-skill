@@ -190,7 +190,7 @@ Note: Esri also surfaces an **isolating** category in gas and water isolation tr
 **Gotchas.**
 
 - `Set Network Category` **replaces** the whole category set for that asset type; omit the parameter to clear all. Always pass the full list.
-- Topology must be disabled; enterprise needs the default version.
+- `Add Network Category` needs topology disabled. `Set Network Category` runs in either state from Pro 3.8 (`pro-help/12-whats-new-pro-3-8-enterprise-12-2.md`). Enterprise needs the default version.
 - Subnetwork Controller is assignable only on traditional domain networks, only on the Device class and JunctionObject table, and in a partitioned traditional network only if the asset type already has a **directional** terminal configuration with at least one upstream and one downstream terminal (otherwise the choice is not offered).
 - Edge Unit Container / Junction Unit Container are valid only on asset types with the Container association role.
 - Category names are matched exactly in traces; a typo silently matches nothing (see `rest-api/08-*.md`).
