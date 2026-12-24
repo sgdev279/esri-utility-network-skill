@@ -87,7 +87,7 @@ Pro help example: transmission rank 1, medium voltage rank 2, low voltage rank 3
 
 ## 4. The subnetwork definition: what a tier actually configures
 
-Set with **Set Subnetwork Definition** (topology disabled; enterprise: default version, portal owner and database owner; rerun to change). Think of it as three layers:
+Set with **Set Subnetwork Definition** (topology disabled before Pro 3.8; either state from Pro 3.8, see `pro-help/12-whats-new-pro-3-8-enterprise-12-2.md`; enterprise: default version, portal owner and database owner; rerun to change). Think of it as three layers:
 
 | Layer | Meaning | Components |
 |---|---|---|

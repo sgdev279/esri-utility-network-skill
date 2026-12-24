@@ -80,7 +80,7 @@ Facts and limits:
 | Shape | Contents | Typical consumers |
 |---|---|---|
 | Full editing and analysis service | All data and the UN layer, Version Management on | Pro editors, QA, analysts |
-| Field service | Selected layers, no UN layer, Version Management optional; sync enabled and Service territory included if offline | Field Maps (see section 5 for the version 8 caveat) |
+| Field service | Selected layers, no UN layer, Version Management optional; sync enabled and Service territory included if offline | Field Maps (see `apps/01-field-maps-and-offline.md`) |
 | Viewing service | Selected layers, no UN layer | Dashboards, Map Viewer, simple apps |
 
 **Pitfall.** Expecting trace in an app that points at the viewing service. The viewing service has no `UtilityNetworkServer`, so there is nothing to call.
@@ -143,7 +143,7 @@ This table is a summary. Clients change by release; each row notes the source. I
 | ArcGIS Pro, Portal tab (full service) | Edit in named versions, validate, update subnetworks, trace, diagrams, create and manage versions, reconcile and post, resolve conflicts (`learn/13`, Esri Pro branch pages) | Admin tasks need database and portal owner connections (`pro-help/10`) |
 | ArcGIS Pro, service without UN layer | Edit; dirty areas created but not drawn | No trace, no diagrams (Esri) |
 | Map Viewer (Enterprise 11.4+ per Esri blog; Enterprise doc page "Access branch versions") | Show a branch versioned layer, switch version with the Version management tool on the Settings toolbar; defaults to the default version when the map opens; one window per branch versioned layer | Does not support traditional versioned data (Esri). Versions do not persist in the saved web map; saving or refreshing resets to default (blog). Esri blog (checked 2026-10-27): create and reconcile are done in Pro; changes can be posted to the default version from Map Viewer, and reconcile is needed first if DEFAULT changed. The Advanced Editing extension is required to see the Version management tool. The Enterprise "Access branch versions" page itself documents switching only |
-| Field Maps | View connections and structural attachments, containment; named traces online (Enterprise 10.9+; tracing is not supported offline per Esri Field Maps help); edit geometry and attributes online or offline (Enterprise 11.2+ and the extension); offline supported through a sync-enabled service (summary in `learn/08` section 12, based on a third-party mirror of the Field Maps help: verify on Esri's site) | No UN associations editing, no UN editing tools, connectivity snapping unavailable, connected mode uses the default branch only, **dataset version 8 not supported** (`pro-help/09`) |
+| Field Maps | View associations, containment, connectivity; named traces (Enterprise 10.9+), **offline tracing** when the map's offline capability is set to trace; edit geometry and attributes online or offline (Enterprise 11.2+ and Advanced Editing); connect to a chosen branch version. Full guide: `apps/01-field-maps-and-offline.md` | No association editing, no UN editing tools, no connectivity snapping, no telecom domain networks |
 | Experience Builder | Utility Network Trace widget; Branch Version Editing widget (switch, create, save, undo, reconcile, post). The older Branch Version Management widget is deprecated at Enterprise 12.1 and stops working at 12.2 (`experience-builder/01`) | Validate topology and associations management less mature; same preconditions as the JS widgets |
 | Web AppBuilder | Esri lists it as deprecated in Enterprise since March 2023, last included in Enterprise 11.5; Online retirement Q2 2027 with the replacement being Experience Builder (Esri WAB retirement page) | No UN-specific widgets were found in the sources read. Do not plan new UN apps on it: Verify against the Esri docs for your version |
 | JavaScript SDK apps | Trace, validate, associations, version-aware editing with your own session handling (`js-api/01`, `js-api/05`) | You manage `gdbVersion`, `sessionID` and licence checks (`learn/14`) |
@@ -153,7 +153,7 @@ This table is a summary. Clients change by release; each row notes the source. I
 
 **Version constraints that surprise people.**
 - A web layer published without Version Management always reads and writes the default version (Esri "Share branch versioned data").
-- A client that supports versions may still restrict which versions it can reach. Field Maps connected mode reaches the default branch only, so protecting DEFAULT blocks field edits instead of redirecting them to a version (summary in `learn/08` section 12). Use the offline replica workflow if field crews need a review gate.
+- A client that supports versions may still restrict which versions it can reach. In Field Maps the map author picks the version the app connects to and can offer a list to switch between; set DEFAULT to Protected so crews cannot edit it by accident (`apps/01-field-maps-and-offline.md`).
 - Every client displays what the topology says. If a user edits in a client that cannot validate, dirty areas wait for someone to validate in Pro or a service-capable app (`learn/03`).
 
 ## 6. Branch versioning from the consumer side
@@ -297,7 +297,7 @@ Esri's blog describes the private level as viewable and editable by the owner, t
 | Web layer always edits DEFAULT | Version Management not enabled at publish | Esri "Share branch versioned data" |
 | Version switch does not persist | Map Viewer behaviour | Section 5 |
 | Layer IDs shifted after overwrite | Unique numeric IDs not preserved | Section 4.1 |
-| Field Maps cannot open the network | Dataset version 8 | `pro-help/09` |
+| Field Maps cannot open the network | App older than the dataset version (v8 needs Field Maps 26.3), or a telecom domain network | `apps/01-field-maps-and-offline.md` |
 | `Update Subnetwork` or export fails on a version | DEFAULT-only operation, or owner restrictions | `learn/08` section 8, `pro-help/06` |
 | Branch registration blocked | Dataset has unique indexes, archiving already on, no GlobalIDs, or no UTC editor tracking | Esri registration page |
 
@@ -305,7 +305,7 @@ Esri's registration page also advises loading all data before registering, becau
 
 ## 9. Upgrades and patch-level issues
 
-- Compatibility matrix and upgrade procedure are in `pro-help/09`: dataset v8 needs Pro 3.7 and Enterprise 12.1; new clients work with older networks; Field Maps and Native SDKs do not support v8; v7 remains the default for new networks.
+- Compatibility matrix and upgrade procedure are in `pro-help/09`: dataset v8 needs Pro 3.7 and Enterprise 12.1; new clients work with older networks; Field Maps 26.3 and native SDKs 300.1 support v8 for non-telecom networks; v7 remains the default for new networks.
 - Upgrading means an exclusive lock, topology disabled, database owner connection and portal owner sign-in, geodatabase at the required level, and a backup (`pro-help/09`). After: re-enable topology, restart and review the service, re-add layers in maps, test field apps.
 - After a server or geodatabase upgrade, re-read each extension's `capabilities`; a script that assumes a flag from a previous release will fail on a server that lacks it (`rest-api/01`).
 - Patch notes: Esri notes in release history that Enable and Validate Network Topology can stall at very large dirty-area counts, that Update Subnetwork performance has improved across patches, and that Export Subnetwork has required the version owner in some releases (summarised in `pro-help/06`). These are tied to specific patches: Verify against the Esri docs for your version.
@@ -360,7 +360,7 @@ Maintenance windows: tasks that need an exclusive lock (upgrade, schema changes,
 | "Trace users need an Advanced Editing licence" | Esri says query and trace do not need it on 12.1; the Experience Builder licence statement appears only on the 11.1 widget page (section 3) |
 | "Map Viewer can do the whole edit-reconcile-post cycle" | Per Esri's blog it switches versions; create and reconcile are in Pro; the Esri blog says post to DEFAULT is available in Map Viewer (section 5) |
 | "A web map remembers its version" | Versions do not persist; saving or refreshing resets to default (Esri blog) |
-| "Protecting DEFAULT blocks all editing" | It forces edits into named versions; it also blocks Field Maps connected mode, which reaches the default branch only |
+| "Protecting DEFAULT blocks all editing" | It forces edits into named versions. Point Field Maps at a named version or use the offline replica workflow |
 | "Group sharing is only about visibility" | Sharing to a shared update group makes members version administrators (Esri) |
 | "Web AppBuilder is the way to build Enterprise apps" | Deprecated; Experience Builder is the replacement (Esri) |
 | "The database is another way to edit after publishing" | Use services; the database connection is for configuration and QA |
@@ -375,7 +375,7 @@ Maintenance windows: tasks that need an exclusive lock (upgrade, schema changes,
 6. Does the account hold Advanced Editing? What user type does it have?
 7. Is DEFAULT protected? Who has Manage All? Which groups hold update access?
 8. Is the user asking about license, version access or network ownership when they see a permission error?
-9. Does the client need to validate or manage associations? If it is Field Maps or Map Viewer, plan a Pro step.
+9. Does the client need to validate or manage associations? Pro, Web Editor and custom JS or native apps can. For Field Maps or Map Viewer, plan a Pro or Web Editor step.
 10. Which locking model applies: Enterprise 12.0 and later or earlier (`learn/08` section 4)?
 
 ## Related files

@@ -39,6 +39,10 @@ flowchart LR
 | `arcpy/` | Python in Pro |
 | `experience-builder/` | Low-code apps |
 | `github-ecosystem/` | Esri tools and repos |
+| `learn/` | How the UN works, mechanism first |
+| `industry/` | Electric, gas, water/sewer/stormwater, telecom |
+| `apps/` | Field Maps, Web Editor |
+| `native-sdk/` | ArcGIS Maps SDKs for Native Apps |
 
 Prefer editing an existing file. Create a new one only for a topic that would make an existing file sprawl.
 

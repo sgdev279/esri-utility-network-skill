@@ -11,6 +11,22 @@ operations do not). `f` is never marked optional on Esri's pages but defaults to
 editing DEFAULT"; the spelling differs between pages (`sessionId` vs
 `sessionID`) — use the spelling on the operation's own page.
 
+## Contents
+- Full `UtilityNetworkServer` resource tree (as of recent Enterprise versions)
+- `enableTopology`
+- `validateNetworkTopology`
+- `queryNetworkMoments`
+- `updateSubnetwork` (verified against the REST reference, Sept 2026)
+- `exportSubnetwork` (verified against the REST reference, Sept 2026)
+- `disableTopology`
+- `updateIsConnected`
+- `Associations` resource
+- `Locations` resource
+- Enable / Disable Subnetwork Controller
+- Synthesize Association Geometries
+- Telecom-only child resources (brief — full detail in `07-circuits-and-unit-identifiers-telecom.md`)
+- Sources
+
 ## Full `UtilityNetworkServer` resource tree (as of recent Enterprise versions)
 
 ```
@@ -162,6 +178,14 @@ Responses: sync `{"moment": ..., "success": true}` plus `failures`
 "Completed"`, `submissionTime`, `lastUpdatedTime` (its `failures` items name the
 code field `extendedCode` — Esri's page is inconsistent between sync and async);
 failure `{"success": false, "error": {"extendedCode", "message", "details"}}`.
+
+### New at Enterprise 12.2
+- `force` (boolean): run on Dirty, Clean **and** Invalid subnetworks instead of
+  skipping by status. Check `supportsForceUpdate` first. The Pro 3.8 tool exposes
+  it as **Force update** and needs Enterprise 12.2 for enterprise geodatabases.
+- `associations/query` and `associations/traverse` accept `f=pbf`.
+- `exportSubnetwork` responses add metadata about the export and subnetwork
+  (`supportsExportSubnetworkExportInfo`).
 
 ## `exportSubnetwork` (verified against the REST reference, Sept 2026)
 

@@ -17,7 +17,7 @@ Read this when you meet a Utility Network (UN) word you cannot place, when two p
 Read top to bottom: what you design (schema), what you edit (data), what the engine derives (state), and what you ask (analysis). Arrows mean "is used by" or "produces". Section numbers refer to `learn/` files in brackets.
 
 ```
- STORED SCHEMA / CONFIGURATION (topology DISABLED, DEFAULT version, owners)      [02, 04, 05, 06, 13]
+ STORED SCHEMA / CONFIGURATION (DEFAULT, owners; topology OFF before Pro 3.8)      [02, 04, 05, 06, 13]
  ----------------------------------------------------------------------------
  Geodatabase -> Feature dataset -> Service territory (m/z polygon: edit boundary)
                                 -> UTILITY NETWORK (one per dataset)
@@ -184,7 +184,7 @@ Columns: **Shows up as** lists where you will see the term (Pro label, REST prop
 | Structure (role) | Association role allowed only on StructureJunction/StructureJunctionObject | Set Association Role | | Not the structure network. `learn/04-rules-and-connectivity-design.md` |
 | Structure network | The single support-feature network (poles, vaults, trenches); no flow, tiers or subnetworks | `Structure*` classes | | `pro-help/02-structure-of-a-utility-network.md` |
 | Subnetwork | Connected area traced from controllers within a tier, cached as names and rows | `SUBNETWORKNAME`; Subnetworks table | | Not a feature class. `learn/06-tiers-and-subnetworks-in-depth.md` |
-| Subnetwork definition | Per-tier configuration: valid lists, barriers, propagators, outputs, edit mode | Set Subnetwork Definition | | Needs topology disabled. `learn/06-tiers-and-subnetworks-in-depth.md` |
+| Subnetwork definition | Per-tier configuration: valid lists, barriers, propagators, outputs, edit mode | Set Subnetwork Definition | | Needs topology disabled before Pro 3.8. `learn/06-tiers-and-subnetworks-in-depth.md` |
 | Subnetwork name fields | `SUBNETWORKNAME`, `SUPPORTEDSUBNETWORKNAME`, `SUPPORTINGSUBNETWORKNAME` | Fields | supported v4; supporting v5 | `Unknown` = not updated or untraversable. `learn/06-tiers-and-subnetworks-in-depth.md` |
 | `SubnetLine` | One linear record per subnetwork; read-only | `<Name>SubnetLine` | | Reconcile includes, post does not. `learn/06-tiers-and-subnetworks-in-depth.md` |
 | Subnetworks table | One row per controller terminal with status | `subnetworksTableId` (example 500002) | | `learn/02-data-model-in-depth.md` |
@@ -201,7 +201,7 @@ Columns: **Shows up as** lists where you will see the term (Pro label, REST prop
 | Upstream | Toward controllers in a source network, away from them in a sink network | `traceType` `upstream` | | `learn/07-tracing-in-depth-and-configuration-library.md` |
 | `UtilityNetworkServer` / `UtilityNetworkTools` | REST service for trace/validate/etc.; system GP service that runs long jobs | Service folders | async 10.9.1+ | `rest-api/01-utility-network-server-and-trace.md` |
 | Valid lists | Per-tier allowed devices, lines, junctions, objects and controllers | Set Subnetwork Definition | objects UN v4+ | Enforced; errors 24, 26, 40-42. `learn/06-tiers-and-subnetworks-in-depth.md` |
-| Validate Consistency | Trace option that fails the trace on reaching a dirty area | Pro (unchecked); REST `validateConsistency` | | Defaults differ by surface. `learn/03-topology-engine-and-validation.md` |
+| Validate Consistency | Trace option that fails the trace on reaching a dirty area | Pro (unchecked); REST `validateConsistency` | | Defaults differ by surface and release (REST true to 12.1, false from 12.2). `learn/03-topology-engine-and-validation.md` |
 | Validate Locatability | Trace/definition option that fails on unlocatable objects | `validateLocatability` | UN v5+ (definition) | `learn/02-data-model-in-depth.md` |
 | Validate Network Topology | Incorporates dirty areas into the topology; flags rule violations | Validate command; tool; REST `validateNetworkTopology` | | Not Update Subnetwork. `learn/03-topology-engine-and-validation.md` |
 | Validation rule | Batch-only attribute rule that writes error features | Add Attribute Rule | | `learn/05-attributes-categories-and-attribute-rules.md` |

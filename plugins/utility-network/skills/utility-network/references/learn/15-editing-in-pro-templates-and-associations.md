@@ -315,7 +315,7 @@ Deleting an association means the topology only forgets the link after the next 
 **Method.**
 
 1. **Read the rule set.** Right-click the network in Contents > **Properties** > **Network Properties** tab. Find the rule type (junction-edge, junction-junction, containment, structural attachment, edge-junction-edge), the From and To asset group and type, and terminal if any. Remember junction-edge beats edge-junction-edge.
-2. **Work in a throwaway branch version** (or a copy of the network), never in DEFAULT. Note: rules are changed only on DEFAULT with topology disabled (Esri), so *testing a candidate rule* means a copy, not a version (see step 7).
+2. **Work in a throwaway branch version** (or a copy of the network), never in DEFAULT. Note: rules are changed only on DEFAULT (and with topology disabled before Pro 3.8), so *testing a candidate rule* means a copy, not a version (see step 7).
 3. **Create the two features with exactly the asset group and type** (and the terminal configuration) in question, using the real templates.
 4. **Predict from snapping.** Hover with a template active and press **T**. If the target does not appear as a snap target, the rule is missing (or snapping is off for that layer). Snapping is a hint, not proof.
 5. **For association types** open **Modify Associations** and try to add the pair. A containment or attachment pair with no supporting rule does not appear in the pane; a connectivity association request is rejected (Esri).
@@ -332,7 +332,7 @@ Deleting an association means the topology only forgets the link after the next 
 | Error 36 / 39 | Terminal or path problem |
 
 7. **Confirm with a trace** from the new feature (connected trace). Passing means the topology really connected it.
-8. **If the connection is blocked, the fix is in the rules** (Add Rule, topology disabled, Default version, service stopped, then restart; named versions get the change after reconcile, Esri). Worked example: `learn/11-worked-examples-end-to-end.md` section 6.
+8. **If the connection is blocked, the fix is in the rules** (Add Rule, Default version, topology disabled before Pro 3.8, service stopped, then restart; named versions get the change after reconcile, Esri). Worked example: `learn/11-worked-examples-end-to-end.md` section 6.
 9. **Discard** the test edits (delete the version, or Discard in Pro).
 
 **How the error presents.** Error dirty area polygons around the offending features; an `Error(s)` text in the Error Inspector like "8: ..." (the Error Inspector does not show `Status` or `Error code`; read those from the Dirty Areas table, Esri); error-only `Status` of 8 or 16 that Validate will not clear (`learn/03`). Fix by editing the feature or the rules, then validate again.

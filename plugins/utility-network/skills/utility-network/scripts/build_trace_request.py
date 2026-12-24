@@ -115,6 +115,13 @@ def analyze(req: dict) -> tuple[list[str], list[str]]:
             and not has_named and not (cfg.get("domainNetworkName") and cfg.get("tierName")):
         problems.append(f"{tt} trace: domainNetworkName and tierName are normally required")
 
+    if cfg and not has_named and "validateConsistency" not in cfg:
+        warnings.append("validateConsistency not set: the server default is true up to Enterprise 12.1 but false "
+                        "from 12.2, so results over dirty areas may be stale without an error; set it explicitly")
+    for r in req.get("resultTypes") or []:
+        if isinstance(r, dict) and r.get("type") == "failureNetworkFeatures":
+            warnings.append("failureNetworkFeatures needs Enterprise 12.2+ (capability supportsFailureNetworkFeatureResults)")
+
     for k in cfg:
         if k not in CONFIG_KEYS:
             problems.append(f"traceConfiguration: unknown key {k!r} (typo? check rest-api/08)")

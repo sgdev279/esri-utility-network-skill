@@ -136,6 +136,12 @@ version.
   Esri docs for your version** before using them.
 
 ### `resultTypes` schema
+**New at 12.2:** `failureNetworkFeatures` returns the features that made the
+trace fail, so an app can show the user where the dirty area is. Check the
+`supportsFailureNetworkFeatureResults` capability first. Esri's "What's new"
+page announces it without a response sample, so test the payload on your server.
+The JS SDK 5.2 `ResultType` type does not list it yet.
+
 ```json
 [
   {
@@ -224,7 +230,8 @@ This directly parallels the Pro Help "subnetwork-based trace output" section
 ```
 Documented defaults for the boolean flags (Esri Trace page): `includeContainers`
 false, `includeContent` false, `includeStructures` false, `includeBarriers`
-**true**, `validateConsistency` **true**, `validateLocatability` false,
+**true**, `validateConsistency` **true up to 12.1 and false from 12.2** (Esri REST
+"What's new", 12.2; always send it explicitly), `validateLocatability` false,
 `synthesizeGeometries` false (added 11.3; applies only with the
 `aggregatedGeometry` result type), `includeIsolated` false,
 `ignoreBarriersAtStartingPoints` false, `includeUpToFirstSpatialContainer`

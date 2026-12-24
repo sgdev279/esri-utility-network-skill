@@ -81,7 +81,7 @@ The Esri tool page says only: "existing errors generate dirty areas" (errors fou
 
 ### Disable Network Topology
 
-Disable is an administrative switch. Needed before changing rules, terminal configurations, network categories, subnetwork definitions and tiers, and recommended before bulk loads and association imports. Esri's Disable tool page does not mention locks or unsaved edits (Verify against the Esri docs for your version); enterprise needs the database utility network owner connection (or portal owner for a service) and only one session can run it. While disabled:
+Disable is an administrative switch. Needed before adding domain networks and tiers, and, before Pro 3.8, before changing rules, terminal configurations, network categories and subnetwork definitions (Pro 3.8 allows those with topology enabled, `pro-help/12-whats-new-pro-3-8-enterprise-12-2.md`), and recommended before bulk loads and association imports. Esri's Disable tool page does not mention locks or unsaved edits (Verify against the Esri docs for your version); enterprise needs the database utility network owner connection (or portal owner for a service) and only one session can run it. While disabled:
 
 - Edits are **not tracked**; instead one dirty area covers the **service territory** extent and `Status` reads 0.
 - Existing error dirty areas remain.
@@ -247,7 +247,7 @@ Esri's workflow on the error page:
 1. Identify: open the pop-up or Error Inspector, note error ID, `Network Source ID`, `Feature GUID`.
 2. Choose the fix: Esri says Option 1 in the Solution column "usually has the least impact".
 3. Edit data: geometry, attributes, asset group/type; use **Modify Terminal Connections**, **Modify Terminal Path** or **Modify Subnetwork Controller** panes where the error concerns terminals or controllers.
-4. Admin options (marked in Esri's table) need topology disabled: add a rule, change a subnetwork definition, change an edge connectivity policy.
+4. Admin options (marked in Esri's table) needed topology disabled before Pro 3.8: add a rule, change a subnetwork definition, change an edge connectivity policy. From Pro 3.8 they run with topology enabled and mark affected features dirty.
 5. Validate. Errors are evaluated and removed the next time topology is enabled or validated; the dirty area remains until the cause is fixed.
 
 Selected solutions from Esri's error ID table (paraphrased):
@@ -294,7 +294,7 @@ Esri gives no fixed delay: there is no background process that validates for you
 | Update Subnetwork | Editor/admin/schedule | Subnetwork, Controllers, Subnetwork-scoped isolation results, subnetwork names on features, SubnetLine, system diagrams |
 | Update Is Connected | Admin | the `IsConnected` flag (traditional domain networks only) |
 
-Safeguards: the Trace tool's **Validate Consistency** option (Pro Trace tool: unchecked by default; REST `traceConfiguration.validateConsistency`: default true, see `rest-api/08-trace-configuration-full-schema.md`) fails the trace when results touch dirty areas. Left off (the Pro tool default) the trace silently describes the old network. Dirty areas do not act as barriers. Diagram generation is refused where dirty areas intersect the selection. **Validate Locatability** guards unlocatable nonspatial objects.
+Safeguards: the Trace tool's **Validate Consistency** option (Pro Trace tool: unchecked by default; REST `traceConfiguration.validateConsistency`: default true up to Enterprise 12.1, **false from 12.2**, see `rest-api/08-trace-configuration-full-schema.md`) fails the trace when results touch dirty areas. Left off (the Pro tool default) the trace silently describes the old network. Dirty areas do not act as barriers. Diagram generation is refused where dirty areas intersect the selection. **Validate Locatability** guards unlocatable nonspatial objects.
 
 **Practitioner guidance.** For a live system, publish a validation cadence (for example scheduled DEFAULT validate plus nightly Update Subnetwork) and tell users which freshness to expect.
 

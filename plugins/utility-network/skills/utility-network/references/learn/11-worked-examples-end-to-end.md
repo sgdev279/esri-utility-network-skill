@@ -124,7 +124,7 @@ Does a Connected trace from a neighbour include the new device?
 
 **What would go wrong, and why.**
 - Adding the barrier to the request but not to the tier definition. Update Subnetwork and Export use the tier's configuration, so the trace and the stored subnetwork then disagree (`learn/06` section 4).
-- Treating `Validate Consistency` as default-on. The Pro tool default is unchecked; the REST `validateConsistency` default is true. Set it explicitly in code (`learn/03` section 10).
+- Treating `Validate Consistency` as default-on. The Pro tool default is unchecked; the REST `validateConsistency` default true up to Enterprise 12.1, **false from 12.2**. Set it explicitly in code (`learn/03` section 10).
 - Fixing a dirty-area `Status` 32 by validating. That is a subnetwork error bit, fixed by Update Subnetwork after correcting the cause; it is unrelated to error ID 32 (`learn/06` section 12).
 
 ---
@@ -158,7 +158,7 @@ Does a Connected trace from a neighbour include the new device?
 | Symptom | Cause | Fix |
 |---|---|---|
 | Update fails with 002041 | A dirty area still intersects (for example you validated only part of the area) | Validate the reported feature, rerun |
-| Update fails with errors 24, 26, 40, 41, 42 | The new asset type is not in the tier's valid lists | Reclassify, or an admin adds it in Set Subnetwork Definition with topology disabled |
+| Update fails with errors 24, 26, 40, 41, 42 | The new asset type is not in the tier's valid lists | Reclassify, or an admin adds it in Set Subnetwork Definition (topology disabled before Pro 3.8) |
 | Errors 28, 29, 30, 47 | Two sources reach each other with different subnetwork names, or tiers traverse each other | `learn/06` section 12; `learn/09` section 3.2 |
 | Unknown persists on containers or structures | Include Containers/Content/Structures or the Update Structure/Domain Network Containers option is off | `learn/06` section 8 |
 | Update "did nothing" in a named version | Default edit mode updates only features edited in that version | Run it on DEFAULT after the post (scenario 5) |
@@ -224,18 +224,18 @@ Editor B (second):
 1. Rules are default-deny permissions keyed on class, asset group, asset type and terminal (`learn/04` sections 1 and 3). A brand-new asset type has no rules, so nothing may connect until some are written.
 2. Rules sit on top of feature restrictions, which cannot be changed. A device cannot be coincident with another device (`learn/04` section 1). Before writing a rule, confirm the class pair is structurally possible (`learn/02` section 7.3).
 3. A rule problem has three look-alikes that are data problems: wrong asset type chosen, terminal not selected (error 9), edge connectivity policy (error 13). Esri's advice is that fixing the data is usually less risky than adding a rule, and that too many rules cause additional errors (`learn/04` section 10).
-4. Rule changes need topology disabled, DEFAULT and both owner connections, and in enterprise the service stopped; they reach existing named versions only on reconcile (`learn/04` section 6).
+4. Rule changes need DEFAULT and both owner connections, in enterprise the service stopped, and before Pro 3.8 topology disabled; they reach existing named versions only on reconcile (`learn/04` section 6).
 
 **Exact steps.**
 1. Capture the error ID and the pair from the pop-up `Error(s)` field: from class/asset group/asset type, to class/asset group/asset type, terminal if any.
 2. Rule out data causes: is the type right (error 23 would mean a bad group/type pair)? Does the device have a terminal configuration, and was a terminal chosen (error 9)? Is the device midspan on an End-vertex line (error 13/38)?
 3. Decide the rule type from the geometry: point to line at a line end is **junction-edge connectivity**; a transition between two lines through the device is **edge-junction-edge** with the device as Via; point to point is junction-junction (`learn/04` section 2).
 4. Rehearse on a copy. Export the baseline: `Export Rules` (All). Test the change by running Enable Network Topology with **Only generate errors** on a non-versioned copy (`learn/04` section 10).
-5. In the maintenance window: stop the service; connect as the database utility network owner with the portal owner signed in, on DEFAULT; **Disable Network Topology**.
+5. In the maintenance window: stop the service; connect as the database utility network owner with the portal owner signed in, on DEFAULT. On Pro 3.7 or earlier, **Disable Network Topology**; on Pro 3.8 you can leave it enabled for `Add Rule` and validate the dirty areas it reports instead of re-enabling the whole network.
 6. Add the narrowest rule. Illustrative CSV row for `Import Rules`, or the equivalent `arcpy.un.AddRule(in_utility_network, rule_type, from_class, from_assetgroup, from_assettype, to_class, to_assetgroup, to_assettype, {from_terminal}, {to_terminal})` (signature from `learn/04` section 6):
    `Junction Edge Connectivity,<DEVICE_CLASS>,<GROUP>,<BYPASS_CONNECTOR>,<TERMINAL>,<LINE_CLASS>,<GROUP>,<MAIN_TYPE>,,,,,`
    Name the terminal when the type has terminals; avoid `*` unless every terminal may touch that line (the water tower example produced error 9; `learn/04` section 7).
-7. **Enable Network Topology**. Restart the service and Pro; named versions pick up the rule on reconcile.
+7. If you disabled topology, **Enable Network Topology**; if you left it enabled (Pro 3.8), validate the dirty areas. Restart the service and Pro; named versions pick up the rule on reconcile.
 8. The failed feature is an error-only row. Esri says features with errors are evaluated the next time topology is enabled or validated (About error features), but its dirty-areas page says validate ignores error rows without an edit bit. So after step 7 check the Dirty Areas table; if the row remains, edit the feature (retype and retype back, or re-snap) so the edit bit re-queues it, then validate (`learn/03` section 4).
 
 **Expected result.** The pair connects at validate, the dirty area clears, a Connected trace crosses the device, and the exported rule CSV shows exactly one new row. Re-enable marks every subnetwork Dirty, so plan an Update Subnetwork pass (`learn/03` section 2).
@@ -392,7 +392,7 @@ Procedure order, all with topology disabled, on DEFAULT, as database owner with 
 **Reasoning chain.**
 1. Three numbers decide everything: UN dataset version (`Describe` `schemaGeneration`), Pro version and Enterprise version. v7 needs Pro 3.3 and Enterprise 11.3; v8 needs Pro 3.7 and Enterprise 12.1 (`pro-help/09`).
 2. v8 must be chosen explicitly; Compatible and Current still create v7 in Pro 3.7 / Enterprise 12.1 (`pro-help/09`).
-3. **Field Maps and the Native Apps SDKs do not support v8 with Enterprise 12.1.** This alone can stop the upgrade (`learn/08` section 12).
+3. **Field clients.** v8 needs Field Maps 26.3 or native SDK 300.1, and neither supports telecom domain networks. Crews on older builds, or crews who must work on the telecom data itself, can stop the upgrade (`apps/01-field-maps-and-offline.md`).
 4. Newer clients work with older networks; older Pro cannot share or locally open a newer network. Big integer fields, 64-bit ObjectIDs (from v7) and newer Arcade versions can lock out older clients (`pro-help/09`).
 5. Upgrade needs an exclusive lock, topology disabled, owner connections, a suitable geodatabase and a backup (`pro-help/09`).
 

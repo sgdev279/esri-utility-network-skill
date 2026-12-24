@@ -1,7 +1,7 @@
 {
   "name": "utility-network",
-  "version": "3.0.0",
-  "description": "Expert reference for the Esri ArcGIS Utility Network: tracing, subnetworks, dirty areas, asset packages, dataset versions, migration and schema mapping, and REST/JS/C#/arcpy",
+  "version": "3.1.0",
+  "description": "Expert reference for the Esri ArcGIS Utility Network: tracing, subnetworks, dirty areas, asset packages, dataset versions, migration and schema mapping, REST/JS/C#/arcpy, native SDKs, Field Maps, Web Editor, and industry guides",
   "author": {
     "name": "Sayanta Ghosh"
   },

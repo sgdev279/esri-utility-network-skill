@@ -31,7 +31,7 @@ Two layers decide whether two things may relate:
 | Layer | Who controls it | Editable? | Answers |
 |---|---|---|---|
 | **Feature restrictions** | Built into the UN at the class level | No ("can't be modified or removed", Esri) | Which classes may relate at all, and which rule types may exist (for example "a device cannot be geometrically coincident with another device") |
-| **Network rules** | The administrator, at asset group and asset type level | Yes, with topology disabled | Which specific asset-type pairs are allowed among the structurally possible ones |
+| **Network rules** | The administrator, at asset group and asset type level | Yes (topology disabled before Pro 3.8; either state from Pro 3.8, see `pro-help/12-whats-new-pro-3-8-enterprise-12-2.md`) | Which specific asset-type pairs are allowed among the structurally possible ones |
 
 Rules build on restrictions and never override them: "You can add only rules that respect feature restrictions" (Add Rule tool). A relationship needs both layers to allow it.
 
@@ -57,7 +57,7 @@ Per-type detail (Esri Add Rule and network rules pages):
 | Containment | Container holds content (and, where allowed, nested containers) | From = container, To = contents | No |
 | Structural attachment | Structure hosts attachment | From = structure, To = attachment | No |
 
-Prerequisites for the association families: the class acting as container or structure must first be given an **association role** (`Set Association Role`, parameter `Role Type` = Container, Structure or None; topology disabled). Only structure junction and structure junction object classes can take the Structure role; any structure or domain network class can take Container (Esri associations page; `pro-help/02-structure-of-a-utility-network.md`).
+Prerequisites for the association families: the class acting as container or structure must first be given an **association role** (`Set Association Role`, parameter `Role Type` = Container, Structure or None; topology disabled before Pro 3.8; either state from Pro 3.8, see `pro-help/12-whats-new-pro-3-8-enterprise-12-2.md`). Only structure junction and structure junction object classes can take the Structure role; any structure or domain network class can take Container (Esri associations page; `pro-help/02-structure-of-a-utility-network.md`).
 
 The .NET Runtime enum `UtilityRuleType` mirrors the five types: `JunctionJunctionConnectivity`, `JunctionEdgeConnectivity`, `EdgeJunctionEdgeConnectivity`, `Containment`, `Attachment` (the last is structural attachment). Its docs repeat that containment and attachment "do not support terminal connectivity" while junction-edge connectivity affects the three junction-to-edge association types: from side, midspan and to side.
 
@@ -153,7 +153,7 @@ arcpy.un.AddRule(in_utility_network, rule_type, from_class, from_assetgroup, fro
 
 ### Import Rules / Export Rules
 
-`Import Rules`: parameters Input Utility Network, Rule Type (All or one type), Input File (.csv). `Export Rules`: Input Utility Network, Rule Type, Output File. Both Standard/Advanced. Import requires topology disabled.
+`Import Rules`: parameters Input Utility Network, Rule Type (All or one type), Input File (.csv). `Export Rules`: Input Utility Network, Rule Type, Output File. Both Standard/Advanced. Import required topology disabled before Pro 3.8. From Pro 3.8 it also runs with topology enabled, but then every rule in the file must share at least one asset type, or the tool errors (`pro-help/12-whats-new-pro-3-8-enterprise-12-2.md`).
 
 ### Constraints common to all
 
@@ -186,7 +186,7 @@ Example of the failure mode (water, from the tutorial): ALL-terminals rule from 
 
 **Geometric coincidence** is allowed between a point and a line, and between two lines that share an intermediate point feature (feature restrictions page). Everything else is an association.
 
-**Edge connectivity policy** (`Set Edge Connectivity`; topology disabled; owner connections in enterprise): per asset group/type of a line or edge object, **End vertex** (default) allows connection only at ends; **Any vertex** allows connection anywhere along the line including ends. It controls snapping behaviour in Pro; a midspan point on an End-vertex line produces error 13. This is configuration separate from rules, but both must allow a midspan device.
+**Edge connectivity policy** (`Set Edge Connectivity`; topology disabled before Pro 3.8; either state from Pro 3.8, see `pro-help/12-whats-new-pro-3-8-enterprise-12-2.md`; owner connections in enterprise): per asset group/type of a line or edge object, **End vertex** (default) allows connection only at ends; **Any vertex** allows connection anywhere along the line including ends. It controls snapping behaviour in Pro; a midspan point on an End-vertex line produces error 13. This is configuration separate from rules, but both must allow a midspan device.
 
 **Edge-junction-edge** is for line-to-line transitions through a junction or device: for example a pipe changing from one asset type to another needs a rule naming the lines and the connecting junction as Via. Without it, error 10. Two lines of the **same** asset group/type need none.
 
@@ -304,7 +304,7 @@ Telecom specifics: the closure's asset type carries the **Junction Unit Containe
 | Import Associations fails | Rule missing for at least one row | CSV From/To order (container first) | Add rules; re-import |
 | Rule added but nothing changes | Service not restarted, or named version not reconciled | Stop/start service and Pro; reconcile | Restart; reconcile |
 | New rule yet error persists | Error-only row ignored by validate | `Status` 8/16 | Edit the feature, then validate (`learn/03-topology-engine-and-validation.md`) |
-| Cannot add rule | Topology enabled, wrong owner connection, or violates feature restrictions | Network topology state; connection as database owner | Disable topology, use owner connection |
+| Cannot add rule | Topology enabled (blocks Pro 3.7 and earlier only), wrong owner connection, or violates feature restrictions | Network topology state; connection as database owner | Disable topology, use owner connection |
 | Deleted rule, features now in error / disconnected | Expected | Export before delete | Re-add rule |
 
 ## Common misconceptions
@@ -315,7 +315,7 @@ Telecom specifics: the closure's asset type carries the **Junction Unit Containe
 - "Containment and attachment rules take terminals." They do not.
 - "Direction matters for connectivity rules." For junction-junction, junction-edge and edge-junction-edge, no (Import Rules help); for containment and attachment it does.
 - "More rules is safer." Esri says too many rules create extra errors.
-- "I can add a rule while editing." Topology must be disabled; enterprise needs the service stopped.
+- "I can add a rule while editing." No: enterprise needs the service stopped and an exclusive schema lock. Before Pro 3.8 topology must also be disabled; from Pro 3.8 it may stay enabled and the affected features become dirty.
 - "Deleting a rule disconnects data immediately." It happens at the next enable/validate.
 
 ## Quick checks
@@ -323,7 +323,7 @@ Telecom specifics: the closure's asset type carries the **Junction Unit Containe
 - Which error ID, and which feature class/asset group/type pair?
 - Does the asset type have a terminal configuration? Which terminal does the line use?
 - Is the container or structure role set on the From asset type, and is the rule From = container/structure?
-- Is topology disabled, and are you the database owner and portal owner?
+- Which Pro version (before 3.8 topology must be disabled), and are you the database owner and portal owner?
 - Was the service restarted, and was the named version reconciled after the rule change?
 - Is the pair also allowed by feature restrictions (class level)?
 - Has the rule base been exported recently, so a bad import/delete can be undone?

@@ -41,7 +41,7 @@ The utility network (UN) is exposed to developers through five different surface
 **Key consequences for developers.**
 
 - The Pro SDK C# API is, in Esri's words, data manipulation only: it reads and writes rows, associations and subnetwork state. It does not create or configure the schema (rules, tiers, terminal configurations); that is the geoprocessing layer (`pro-sdk/01-csharp-sdk-utility-network-api.md`).
-- Anything that changes the definition (add rule, add tier, set terminal configuration, enable topology in a fresh network) needs topology disabled, DEFAULT, and owner connections in enterprise (`learn/08-*.md` section 15). No developer API makes that unnecessary.
+- Anything that changes the definition (add rule, add tier, set terminal configuration, enable topology in a fresh network) needs DEFAULT, owner connections and, before Pro 3.8 (and still for adding tiers or domain networks), topology disabled in enterprise (`learn/08-*.md` section 15). No developer API makes that unnecessary.
 - Anything that changes data creates dirty areas; nothing validates itself. Every surface below inherits the "edit, validate, then trace" order (`learn/03-*.md`).
 - Licensing is uniform: Pro Standard or Advanced for UN work; for enterprise create, publish and edit also need the portal account to hold the Advanced Editing user type extension; query and trace do not (`arcpy/01-utility-network-module.md`, `learn/01-*.md` step 9, `pro-help/10-publishing-ownership-licensing.md`).
 
@@ -77,14 +77,14 @@ Need ArcGIS API for Python UN helpers?
 | REST | Anywhere with HTTP | No | Yes | No (runtime operations only) | Integrator, DevOps |
 | JS Maps SDK 5.1 | Browser or Node | No | Yes | No | Web developer |
 | Experience Builder | Browser, configured | No | Yes | No | Power user |
-| Native Maps SDKs | Mobile or desktop apps | Offline via sync-enabled feature service (`learn/08-*.md` section 12); not UN v8 per Esri compatibility notes | Yes | No | Field-app developer |
+| Native Maps SDKs | Mobile or desktop apps | Offline via sync-enabled feature service (`learn/08-*.md` section 12); UN v8 (non-telecom) from SDK 300.1 | Yes | No | Field-app developer |
 
 **Gaps stated up front, so nobody searches for them.**
 
 - **ArcGIS API for Python:** no UN trace, validate or subnetwork manager was confirmed in the sources read. `rest-api/04-*.md` documents its version-management pattern, and `learn/10-performance-scale-and-operations.md` section 11.4 says the same about UN methods. Verify against the API reference for your version before promising wrappers.
 - **Network diagrams in JS:** no Network Diagram classes exist; only raw `NetworkDiagramServer` REST (`js-api/03-network-class-loading-and-definition.md`).
 - **arcgis-rest-js:** no UN package; use the generic `request()` (`js-api/06-functional-api-web-components-calcite.md`).
-- **Native Maps SDKs:** the .NET reference shows `ValidateNetworkTopology(Envelope)` returning a job that must be started, `GetStateAsync()`, `TraceAsync(UtilityTraceParameters)`, `CreateElement(...)`, `QueryNamedTraceConfigurationsAsync(...)`, `UtilityNetwork(ServiceGeodatabase)` and `LoadAsync()`. This family is not covered by a reference file here beyond that. Esri's compatibility page (summarised in `learn/08-*.md` section 12) says Field Maps and the Native Apps SDKs do not currently support UN dataset v8 with Enterprise 12.1.
+- **Native Maps SDKs:** the .NET reference shows `ValidateNetworkTopology(Envelope)` returning a job that must be started, `GetStateAsync()`, `TraceAsync(UtilityTraceParameters)`, `CreateElement(...)`, `QueryNamedTraceConfigurationsAsync(...)`, `UtilityNetwork(ServiceGeodatabase)` and `LoadAsync()`. Full guide: `native-sdk/01-native-maps-sdks.md`.
 
 ## 3. ArcGIS Pro SDK in depth
 
@@ -464,7 +464,7 @@ Notes: `utilityNetwork.trace()` takes `TraceProperties` (`namedTraceConfiguratio
 | 6 | **Job<T> confusion** | `Job`, `Start()`, `GetStateAsync()` belong to the Maps SDK for .NET (`Esri.ArcGISRuntime.UtilityNetworks`), not to the Pro SDK, which has plain synchronous methods and `ServiceSynchronizationType` | Pick the SDK by namespace: `ArcGIS.Core.Data.UtilityNetwork` (Pro) vs `Esri.ArcGISRuntime.UtilityNetworks` (native) |
 | 7 | **Deprecated widgets** in new JS 5.x apps | `UtilityNetworkTrace`, `UtilityNetworkAssociations`, `UtilityNetworkValidateTopology` widgets are deprecated since 5.0; `<arcgis-utility-network-trace>` since 5.0; `<arcgis-utility-network-validate-topology>` as of 5.1 | `<arcgis-utility-network-trace-analysis>`, `<arcgis-utility-network-associations>`, `<arcgis-utility-network-validate-network-topology>` (`js-api/04-*.md`, `js-api/05-*.md`) |
 | 8 | **`shortestPath`** | Deprecated at Pro 3.7 / Enterprise 12.1 in favour of `path` (the arcpy 3.4 page still lists `SHORTEST_PATH`) | Use `path` where the service supports it; verify the trace type list for your version |
-| 9 | **Tracing before validating** | The trace reads the topology, not the map; dirty areas are not barriers | Edit, validate, then trace; enable `validateConsistency` in REST (default true) or the Pro tool option |
+| 9 | **Tracing before validating** | The trace reads the topology, not the map; dirty areas are not barriers | Edit, validate, then trace; set `validateConsistency: true` explicitly in REST (default true up to Enterprise 12.1, **false from 12.2**) or the Pro tool option |
 | 10 | **Treating "job succeeded" as "no errors"** | The REST response and `ValidationResult` also report errors created | Check `validateErrorsCreated`, `dirtyAreaCount`, `HasErrors` |
 | 11 | **Wrong REST constants across surfaces** | `traceLocationType` is `startingPoint` in REST and `type: "starting-point"` in JS; association `types` filter is camelCase in REST query, a string in `applyEdits` (the same camelCase names as REST query; the integer codes are for the geodatabase field and arcpy), text in the CSV; JS deletes need `globalIdUsed: true` | Use `scripts/association_types.py`; copy names from the exact surface's reference file |
 | 12 | **arcpy method names that exist only in one language** | `HasValidNetworkTopology()` is arcpy only; the C# way is `GetState()` | Cross-check with the concept table in section 4 |
@@ -473,7 +473,7 @@ Notes: `utilityNetwork.trace()` takes `TraceProperties` (`namedTraceConfiguratio
 | 15 | **Calling `Subnetwork.Update()` or `ValidateNetworkTopology` inside an edit operation** | Both manage their own transaction | Save or discard first; call outside the edit operation or use the `InEditOperation` extensions in an Add-in |
 | 16 | **Publishing assumptions**: enterprise tools given a database connection | Validate and Update Subnetwork tools need a UN service as input in enterprise | Use a service URL or a layer from a service (`pro-help/10-*.md`) |
 | 17 | **Assuming `fromPortalItem` loads trace configurations** | Documented gap | Load through a web map, or query named trace configurations separately (`js-api/03-*.md`) |
-| 18 | **Assuming a native or Field Maps client supports your dataset version** | Esri notes no UN v8 support with Enterprise 12.1 | Check `learn/08-*.md` section 12 and `pro-help/09-*.md` before upgrading |
+| 18 | **Assuming a native or Field Maps client supports your dataset version** | v8 needs Field Maps 26.3 or native SDK 300.1, and telecom domain networks are unsupported | Check `apps/01-field-maps-and-offline.md`, `native-sdk/01-native-maps-sdks.md` and `pro-help/09-*.md` before upgrading |
 
 ## Common misconceptions
 

@@ -21,6 +21,8 @@ AREAS = {
     "arcpy": "Developer SDKs and apps",
     "experience-builder": "Developer SDKs and apps",
     "github-ecosystem": "Developer SDKs and apps",
+    "apps": "Developer SDKs and apps",
+    "native-sdk": "Developer SDKs and apps",
 }
 
 REVIEWED_RE = re.compile(r"Last\s+reviewed:\s*(\d{4}-\d{2}-\d{2})")

@@ -187,8 +187,9 @@ which features are considered.
       ["Disconnect", "Protective"]
   )
   ```
-- **Hard requirement**: network topology must be **disabled** to run
-  `Set Network Category` / `Add Network Category`.
+- **Topology state**: `Add Network Category` needs topology **disabled**.
+  `Set Network Category` needed that before Pro 3.8; from Pro 3.8 it runs in
+  either state and can mark features dirty (`pro-help/12-*.md`).
 - **Subnetwork Controller category gotcha**: only assignable on
   **traditional** domain networks, on the **device feature class or junction
   object table**. In a **partitioned** traditional domain network, the target
@@ -205,7 +206,9 @@ type combinations are allowed to connect or associate**, on top of the
 broader "feature restrictions" (which define which relationship types are
 even structurally possible, e.g., only Device/Junction can have terminals).
 **Network topology cannot be enabled without at least one rule present.**
-All rules are added/removed with topology **disabled**.
+Before Pro 3.8 rules can only be added or removed with topology **disabled**;
+from Pro 3.8 topology may stay enabled and affected features become dirty
+(`pro-help/12-*.md`).
 
 ### `Add Rule` — Rule Type options
 | Rule Type | From parameter represents | To parameter represents | Notes |
@@ -237,7 +240,7 @@ If a feature "won't connect" to a neighboring feature in the editor, or a
 trace unexpectedly stops/skips a feature, the root cause is very often: (a)
 a missing `Add Rule` entry for that specific asset-type-to-asset-type pairing,
 or (b) a `From Terminal`/`To Terminal` mismatch on a terminal-bearing device.
-Both are configuration-time, topology-disabled operations — they cannot be
+Both are administrator configuration operations — they cannot be
 fixed by editing feature data alone.
 
 ## Sources

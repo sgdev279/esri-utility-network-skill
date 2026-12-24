@@ -102,5 +102,25 @@ class TraceValidator(unittest.TestCase):
         self.assertEqual(run("request.broken.json").returncode, 1)
 
 
+class ReleaseDefaults(unittest.TestCase):
+    """Enterprise 12.2 changed the validateConsistency default from true to false."""
+
+    def setUp(self):
+        self.req = json.loads((EXAMPLES / "request.json").read_text(encoding="utf-8"))
+
+    def test_explicit_value_gives_no_warning(self):
+        self.assertFalse([w for w in trace_mod.analyze(self.req)[1] if "validateConsistency" in w])
+
+    def test_missing_value_warns_but_is_not_a_problem(self):
+        del self.req["traceConfiguration"]["validateConsistency"]
+        problems, warnings = trace_mod.analyze(self.req)
+        self.assertEqual(problems, [])
+        self.assertTrue([w for w in warnings if "validateConsistency" in w])
+
+    def test_failure_features_flagged_as_12_2(self):
+        self.req["resultTypes"].append({"type": "failureNetworkFeatures"})
+        self.assertTrue([w for w in trace_mod.analyze(self.req)[1] if "12.2" in w])
+
+
 if __name__ == "__main__":
     unittest.main()

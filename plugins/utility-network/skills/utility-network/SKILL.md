@@ -1,6 +1,6 @@
 ---
 name: utility-network
-description: Expert reference for the Esri ArcGIS Utility Network (UN) - data model, Foundations, asset packages, migration and schema mapping, configuration, tracing, subnetworks, dirty areas and errors, versioning, publishing, licensing, dataset versions and upgrades, and every developer surface (REST UtilityNetworkServer, JavaScript SDK, Pro SDK C#, arcpy.un, Experience Builder). Use it whenever someone mentions the utility network or UN in an ArcGIS context, or uses its vocabulary without naming it - subnetwork controllers, Update Subnetwork, domain networks, tiers, dirty areas, Error Inspector, network topology, associations, Apply Asset Package, Migration Wizard, mapping source data to asset groups and types, trace configurations, isolation or upstream traces. Not for Trace Networks, geometric networks (except migrating from one), Network Analyst, or non-Esri meanings of utility network or UN.
+description: Expert reference for the Esri ArcGIS Utility Network (UN) - data model, Foundations, asset packages, migration, configuration, tracing, subnetworks, dirty areas and errors, versioning, publishing, licensing, upgrades, electric/gas/water/sewer/telecom guides, and every surface (Pro, REST, JavaScript SDK, Pro SDK C#, arcpy.un, native SDKs, Experience Builder, Web Editor, Field Maps and offline, custom editing portals). Use it whenever someone mentions the utility network or UN in an ArcGIS context, or uses its vocabulary without naming it - subnetwork controllers, Update Subnetwork, domain networks, tiers, dirty areas, Error Inspector, network topology, associations, Apply Asset Package, Migration Wizard, mapping source data to asset groups and types, trace configurations, isolation or upstream traces, telecom circuits or unit identifiers. Not for Trace Networks, geometric networks (except migrating from one), Network Analyst, or non-Esri meanings of utility network or UN.
 ---
 
 # Esri ArcGIS Utility Network — Expert Reference
@@ -20,21 +20,29 @@ be exact rather than generic.
    person gave, and ask only for what is missing *and* decisive:
    - deployment: **enterprise** (services, branch versioning) or
      **single-user** (file/mobile geodatabase, Pro only, no REST/JS)
-   - surface: Pro UI, arcpy, Pro SDK (C#), REST, JS, Experience Builder
+   - surface: Pro UI, arcpy, Pro SDK (C#), REST, JS, Experience Builder,
+     Field Maps, Web Editor, native SDKs
    - versions: **UN dataset version** (4–8), **Pro**, **Enterprise**
-     (`pro-help/09-*.md` has the matrix)
-   - industry/domain network (electric, gas, water, telecom, …)
-3. **Load only the reference files that match** (index below). For
+     (`pro-help/13-*.md`: what each Enterprise release supports and for how
+     long; `pro-help/09-*.md`: dataset versions and Upgrade Dataset)
+   - industry/domain network: load the matching `industry/` guide, because
+     tiers, flow direction and even what "closed" means differ by industry
+3. **Check the release first.** `pro-help/12-*.md` lists what Pro 3.8 and
+   Enterprise 12.2 (November 2026) changed, and it overrides older files. The two
+   that catch people out: many configuration tools no longer need topology
+   disabled (Pro 3.8), and REST trace `validateConsistency` now defaults to
+   false (12.2).
+4. **Load only the reference files that match** (index below). For
    "how does X work", "why does it behave like this" or "explain the UN"
    questions start in `learn/` (mechanism-level teaching); for exact menu
    paths, tool parameters and API signatures use the surface files. Most real
    questions touch two: e.g. a REST trace question needs
    `learn/07-tracing-in-depth-*.md` or `pro-help/05-tracing.md` for semantics
    and `rest-api/01` + `08` for the JSON.
-4. **Run a script instead of reasoning by hand** when one fits (see
+5. **Run a script instead of reasoning by hand** when one fits (see
    *Scripts*): decoding a dirty-area Status, converting association-type
    codes, checking a trace request.
-5. **Answer in the matching output format**, then flag anything
+6. **Answer in the matching output format**, then flag anything
    version-sensitive or unverified (see *Accuracy rules*).
 
 ## Critical disambiguation (check before writing any code)
@@ -43,10 +51,12 @@ be exact rather than generic.
 |---|---|---|
 | A Pro Add-in (desktop extension) | Pro SDK, C# — `ArcGIS.Core.Data.UtilityNetwork` | `pro-sdk/01-*.md` |
 | A Python script / GP automation in Pro | `arcpy.un` (GP tools + `arcpy.un.UtilityNetwork` class) | `arcpy/01-*.md` |
-| A web app | ArcGIS Maps SDK for JavaScript — `@arcgis/core/networks/*` | `js-api/*.md` |
+| A web app | ArcGIS Maps SDK for JavaScript — `@arcgis/core/networks/*` | `js-api/*.md`; whole editing app: `js-api/07-*.md` |
+| Browser editing with no code | ArcGIS Web Editor. Offer it before a custom build | `apps/02-*.md` |
+| Field viewing, tracing, simple edits | ArcGIS Field Maps (no association editing) | `apps/01-*.md` |
 | A low-code web app | Experience Builder UN widgets | `experience-builder/01-*.md` |
 | An integration / backend | REST `UtilityNetworkServer` + `FeatureServer` | `rest-api/*.md` |
-| A native/mobile app (.NET MAUI, Qt, Kotlin, Swift) | ArcGIS Maps SDK for Native Apps — **not covered here**; say so and note they don't support UN dataset v8 | — |
+| A native/mobile app (.NET MAUI, Qt, Kotlin, Swift, Flutter) | ArcGIS Maps SDKs for Native Apps — `Esri.ArcGISRuntime.UtilityNetworks` | `native-sdk/01-*.md` |
 
 Also distinguish:
 - `UtilityNetworkServer` vs `TraceNetworkServer` (Trace Networks are a
@@ -129,6 +139,14 @@ parts involved, then the code in the target surface (format 3).
 | `learn/16-network-diagrams-in-depth.md` | Diagram data model, templates (Basic, ExpandContainers, CollapseContainers), rules and layouts, creating/storing/updating/editing diagrams, admin tasks, NetworkDiagramServer, problems |
 | `learn/17-using-a-un-in-arcgis-enterprise.md` | Enterprise architecture and published services, owners and licences, which clients can do what with versions, publish checklist, file-vs-enterprise decision, admin runbook |
 
+**Industry guides (what the network looks like in practice)**
+| File | Read when |
+|---|---|
+| `industry/01-electric.md` | Electric: tiers, controllers, phase and status codes, trace recipes, typical problems |
+| `industry/02-gas.md` | Gas and pipeline: System/Pressure/Isolation/CP tiers, isolation traces, UPDM changes |
+| `industry/03-water-sewer-stormwater.md` | Water, sewer, stormwater side by side; sink networks; asset group codes; trace recipes |
+| `industry/04-telecom.md` | Telecom domain networks: circuits, unit identifiers, path vs circuit trace |
+
 **Concepts & administration (ArcGIS Pro Help)**
 | File | Read when |
 |---|---|
@@ -143,6 +161,8 @@ parts involved, then the code in the target surface (format 3).
 | `pro-help/09-dataset-versions-compatibility-upgrade.md` | UN dataset versions 4–8, Pro/Enterprise compatibility, Upgrade Dataset |
 | `pro-help/10-publishing-ownership-licensing.md` | Licensing, database vs portal owner, publishing prerequisites, permission errors |
 | `pro-help/11-migration-and-schema-mapping.md` | Migrating geometric networks or plain feature classes to a UN, source-to-target schema mapping, Migrate To Utility Network, Foundation data loading, post-migration errors |
+| `pro-help/12-whats-new-pro-3-8-enterprise-12-2.md` | **Release delta, overrides older files:** Pro 3.8, Enterprise 12.2, JS 5.2, field clients |
+| `pro-help/13-enterprise-version-support.md` | **Enterprise 10.8.1 to 12.2, release by release:** highest dataset version served, support dates, what each release added, minimum version per capability, licensing, databases, which to choose |
 
 **REST API**
 | File | Read when |
@@ -165,9 +185,13 @@ parts involved, then the code in the target surface (format 3).
 | `js-api/04-trace-results-and-widgets.md` | `TraceResult`, `UtilityNetworkTrace` widget |
 | `js-api/05-editing-associations-validation.md` | Association edits, `validateTopology`, validate widget |
 | `js-api/06-functional-api-web-components-calcite.md` | Functional `trace()`, web components, Calcite, arcgis-rest-js gap |
+| `js-api/07-building-a-web-editing-app.md` | Building a UN editing portal: versions, locks, sessions, forms, associations, reconcile/post, compiled TypeScript, release checklist |
 | `pro-sdk/01-csharp-sdk-utility-network-api.md` | Pro Add-in C#: `UtilityNetwork`, `ValidateNetworkTopology`, subnetworks, associations, tracing |
 | `arcpy/01-utility-network-module.md` | `arcpy.un` tools, `UtilityNetwork` class (all methods), `Describe` properties |
 | `experience-builder/01-utility-network-widgets.md` | Low-code trace and version widgets |
+| `apps/01-field-maps-and-offline.md` | Field Maps: what crews can do, offline tracing, version workflows, prerequisites, problems |
+| `apps/02-web-editor.md` | ArcGIS Web Editor for UN editing: setup, limits, when to choose it |
+| `native-sdk/01-native-maps-sdks.md` | Native Maps SDKs: trace, association forms, offline sync, licensing |
 | `github-ecosystem/01-esri-github-repos.md` | UDMS toolbox, properties extractor, other Esri repos |
 
 ## Scripts
@@ -182,7 +206,7 @@ parts involved, then the code in the target surface (format 3).
 
 - **Licensing** has one source of truth: `pro-help/10-*.md` (Pro Standard or
   Advanced; Advanced Editing user type extension for create/publish/edit in
-  enterprise; none needed for query/trace).
+  enterprise; none needed for query, or for trace from Enterprise 11.2).
 - **Association types** have one integer encoding (the associations table
   field and arcpy methods) and three text encodings (CSV names, GP keywords,
   and REST camelCase names, which Esri uses for both `associations/query` and
@@ -190,15 +214,19 @@ parts involved, then the code in the target surface (format 3).
   `scripts/association_types.py` rather than recalling codes.
 - **Version-sensitive facts** (parameters added in a given release, patch
   issues) must be stated with their version or date. Files
-  carry a *Last reviewed* date where they were re-verified (Sept 2026:
-  licensing, arcpy class, compatibility/upgrade, asset packages, REST
-  update/export/validate/associations, trace configuration schema).
+  carry a *Last reviewed* date. Files dated before November 2026 describe Pro
+  3.7 / Enterprise 12.1; apply `pro-help/12-*.md` on top of them.
+- **Industry codes come from Esri's Foundations.** Real networks are
+  customised, so read the person's own domains before using a code in code.
 - **Don't invent names.** If a property, parameter or tool isn't in the
   references and you can't check it, say it needs verifying against the Esri
   docs for their version rather than guessing. When web search is available
   and the person is about to ship something, check the current Esri page.
 - **Single-user vs enterprise**: never offer REST or JS answers for
   a file or mobile geodatabase network.
+- **Operating decisions**: trace results reflect the mapped normal state. When an
+  answer could be used to operate valves or switches, say it does not replace
+  the control room or the written procedure.
 - **Safety**: when an answer involves enable/disable topology, Upgrade
   Dataset, Apply Asset Package, export with acknowledgement, or bulk
   association edits with validation bypassed, name the side effects (locks,

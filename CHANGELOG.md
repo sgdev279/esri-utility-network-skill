@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.1.0 — 2026-12-24
+Release currency (Pro 3.8, Enterprise 12.2, JS SDK 5.2, Field Maps 26.3, Native SDK 300.1) plus the largest remaining gaps.
+
+Added
+- `pro-help/12` release delta that overrides older files.
+- `pro-help/13` Enterprise version support, 10.8.1 to 12.2: highest dataset version served, Esri support dates, UN features per release, minimum version per capability, licensing and database limits.
+- `js-api/07` building a web editing app: versions, locks, sessions, forms, associations, reconcile and post. The TypeScript was compiled in strict mode against `@arcgis/core` 5.2.13.
+- `apps/01` Field Maps and offline work, `apps/02` ArcGIS Web Editor.
+- `native-sdk/01` ArcGIS Maps SDKs for Native Apps (previously out of scope).
+- `industry/01` to `04`: electric, gas, water/sewer/stormwater, telecom.
+- 10 evals, 4 trigger queries, 3 tests. The trace checker warns when `validateConsistency` is missing.
+
+Corrected
+- Eight configuration tools no longer need topology disabled from Pro 3.8 (changed in about 15 files).
+- REST trace `validateConsistency` defaults to false from Enterprise 12.2, not true.
+- Field Maps: supports dataset v3 to v8 (not telecom), traces offline, connects to a chosen branch version, and caps selections at 1,000 (not 500). The old text came from a third-party mirror.
+- `js-api/05`: `validateTopology` has no `gdbVersion` option; `ValidationType` is `force-rebuild` in JS; `returnServiceEditsInSourceSR` is not in the 5.2 type; the combine rule for grouped objects is confirmed.
+- The linter now also checks links to `learn/`, `industry/`, `apps/` and `native-sdk/` files.
+
 ## 3.0.0 — Learn layer: the Utility Network fundamentals
 A new `references/learn/` layer teaches how the Utility Network works (domain-neutral; gas, water, electric and telecom guides follow in later releases). Every file is paraphrased from current Esri documentation (Pro 3.7, Enterprise 12.1, UN dataset v8, JS SDK 5.1), carries a Last reviewed date and a Sources list, and was fact-checked by a reviewer who did not write it.
 - `learn/01` mental model and the life of an edit; `02` data model; `03` topology engine, dirty areas and validation; `04` rules and connectivity design; `05` network attributes, categories and attribute rules; `06` tiers and subnetworks; `07` tracing in depth with a configuration library; `08` versioning and editing workflows; `09` failure anatomy with an error-code catalogue; `10` performance, scale and operations; `11` ten worked end-to-end scenarios; `12` glossary (about 140 terms), concept map and learning paths; `13` ArcGIS Pro fundamentals and the ordered build flow with owner and license per step; `14` developer surfaces and Pro SDK fundamentals with worked snippets; `15` editing in Pro (templates, connectivity, associations); `16` network diagrams in depth; `17` using a Utility Network in ArcGIS Enterprise.
